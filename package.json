@@ -1,0 +1,34 @@
+{
+  "name": "jayess",
+  "version": "0.0.1",
+  "description": "compiles Jayess to Rust builds, npx jayess@latest [arguments]",
+  "keywords": [
+    "compile",
+    "compiler",
+    "rust",
+    "jayess"
+  ],
+  "homepage": "https://github.com/project-jayess/jayess#readme",
+  "bugs": {
+    "url": "https://github.com/project-jayess/jayess/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/project-jayess/jayess.git"
+  },
+  "license": "MIT",
+  "author": "Victor Chanil Park",
+  "type": "module",
+  "bin": {
+    "jayess": "cli.js"
+  },
+  "files": [
+    "cli.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jayesstorust": "^0.0.1"
+  }
+}
