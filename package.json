@@ -1,6 +1,6 @@
 {
   "name": "jayess",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "description": "compiles Jayess to Rust builds, npx jayess@latest [arguments]",
   "keywords": [
     "compile",
@@ -29,6 +29,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "jayesstorust": "^0.0.1"
+    "jayesstorust": "^0.2.0"
   }
 }
