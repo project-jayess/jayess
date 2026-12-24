@@ -26,6 +26,14 @@ function Assert-Rejected {
 
 $package = Get-Content -LiteralPath (Join-Path $repository package.json) -Raw | ConvertFrom-Json
 if ((Invoke-Compiler @('-v')) -ne $package.version) { throw 'Version mismatch.' }
+$versionDirectory = New-Item -ItemType Directory -Path (Join-Path $work 'version-check')
+Set-Content -LiteralPath (Join-Path $versionDirectory.FullName package.json) '{"version":"99.0.0"}'
+Push-Location $versionDirectory.FullName
+try {
+    if ((Invoke-Compiler @('--version')) -ne $package.version) { throw 'Application manifest changed the compiler version.' }
+} finally {
+    Pop-Location
+}
 $help = (Invoke-Compiler @('-h')) -join "`n"
 if ($help -notlike 'Usage: jayess*') { throw 'Missing help.' }
 Assert-Rejected @('--unknown') 'Unknown option'

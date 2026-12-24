@@ -48,6 +48,10 @@ own fields and any nested shared values retain their identities.
 
 ## Build a Jayess project
 
+Run `jayess boilerplate cef my-app ./projects` to create a starter at
+`./projects/my-app`. The GUI offers the same starters through
+**Create project**. [Starter projects](docs/boilerplates.md)
+
 Use the native compiler from a Jayess release. Its executable includes
 the pinned Rust compiler, Cargo, and standard library. Install the
 platform linker and SDK for native builds.

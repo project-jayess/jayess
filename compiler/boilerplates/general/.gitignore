@@ -1,0 +1,8 @@
+/build/
+/temp/
+/dist/
+/target/
+/node_modules/
+.env
+.env.*
+!.env.example

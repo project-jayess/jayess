@@ -4,6 +4,11 @@
 
 ### Native Jayess compiler
 
+- [x] Embed the compiler boilerplates and generate projects through the CLI command and the GUI Create project form. Verify custom names, nested destinations, and existing-directory protection. [Starter projects](docs/boilerplates.md)
+- [x] Add the `general` executable starter. Build and run it with the Windows and Linux x64 CLIs and verify project creation in the Linux GUI. [Starter projects](docs/boilerplates.md)
+- [x] Embed the root package version at compiler build time so `jayess --version` matches the staged release filename. [Release workflow](docs/native-release.md#build-and-verify)
+- [x] Verify the 0.5.0 Windows and Linux x64 CLI executables and extracted GUI ZIPs. Exercise native builds, shared-library ABI calls, and project creation. [Testing built executables](docs/testing-built-executables.md)
+
 - [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
 - [x] Build stage 1 rustc, the standard library, and Cargo from the pinned upstream sources in a separate checkout. Repeat the native corpus with the locally built toolchain.
 - [x] Bootstrap the Jayess CLI from `compiler/src/main.js` with the pinned published compiler and verify Rust emission and native builds on Windows.
@@ -19,8 +24,8 @@
 - [x] Add host-detected and target-specific npm build commands for the native CLI and a separate CEF GUI command. Verify the Windows CLI and GUI builds, and the Linux x64 cross-build.
 - [x] Generate the CEF compiler GUI project with a local page, native path pickers, and native build and Rust emission requests.
 - [x] Run the GUI request handler against the manual fixture and verify the generated Cargo project and native program result.
-- [x] Package the Windows CEF compiler GUI under `dist/windows-x64/jayess-gui-<version>-windows-x64/` and verify window and renderer startup.
-- [x] Build and stage the Linux x64 CEF compiler under `dist/linux-x64/jayess-gui-<version>-linux-x64/`. Verify that the installed GUI builds and runs the native probe on Ubuntu under Xvfb. [Linux CEF GUI test](docs/testing-built-executables.md#linux-cef-gui)
+- [x] Package the Windows CEF compiler GUI under `dist/jayess-gui-<version>-windows-x64/` and verify window and renderer startup.
+- [x] Build and stage the Linux x64 CEF compiler under `dist/jayess-gui-<version>-linux-x64/`. Verify that the installed GUI builds and runs the native probe on Ubuntu under Xvfb. [Linux CEF GUI test](docs/testing-built-executables.md#linux-cef-gui)
 - [x] Submit a Transpile into Rust request through the packaged CEF window and verify the resulting Cargo manifest.
 - [x] Build versioned compiler executables and expose shared output names, manifest and icon overrides, and independent version controls in the CLI and GUI.
 - [x] Integrate pinned Rust component archives into the CLI and CEF launchers. Resolve both Cargo dependency discovery and native builds through the selected toolchain.
@@ -31,6 +36,7 @@
 - [x] Use Windows PowerShell and Bash for native builds and toolchain integration. Keep npm commands as optional build shortcuts. [Build the compiler](README.md#build-the-compiler)
 - [x] Stage only versioned CLI and GUI release executables. Verify that native CLI and GUI application builds leave one final executable when versioning is enabled. [Versioned artifact names](docs/project-settings.md#versioned-artifact-names)
 - [x] Include the target platform in CLI downloads, GUI bundle directories, and GUI ZIP names for GitHub releases. Verify that the renamed Windows and Linux GUI packages still build and run applications. [Stage direct executables](docs/native-release.md#stage-direct-executables)
+- [x] Stage the platform-tagged CLI executables, GUI bundles, and GUI ZIPs directly in `dist/`. Rebuild and verify the Windows and Linux x64 releases. [Release workflow](docs/native-release.md)
 
 - [x] Distribute the compiler as native GitHub release assets and verify direct CLI builds. [Release workflow](docs/native-release.md)
 

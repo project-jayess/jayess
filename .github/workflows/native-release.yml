@@ -58,8 +58,9 @@ jobs:
           else { bash scripts/build.sh host --compiler $bootstrap }
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          $executable = "dist/$env:JAYESS_PLATFORM/jayess-$version-$env:JAYESS_PLATFORM$suffix"
+          $executable = "dist/jayess-$version-$env:JAYESS_PLATFORM$suffix"
           ./test/native-cli.ps1 -Compiler $executable
+          ./test/boilerplates.ps1 -Compiler $executable
           ./test/native-corpus.ps1 -Compiler $executable
           ./test/embedded-toolchain.ps1 -Compiler $executable
           "JAYESS_EXECUTABLE=$executable" >> $env:GITHUB_ENV

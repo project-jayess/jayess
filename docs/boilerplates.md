@@ -1,13 +1,40 @@
 # Jayess starter projects
 
-Copy a starter into its own project and edit its `package.json`.
+The native CLI and GUI include these starters. They create a project
+directory and set the `name` in its `package.json`.
 
 | Starter | What it runs |
 | --- | --- |
-| [Web server](../boilerplates/webserver/README.md) | A native HTTP server with `jayess:express` |
-| [WebGUI](../boilerplates/webgui/README.md) | A desktop window with a bundled page in the system WebView |
-| [CEF](../boilerplates/cef/README.md) | A bundled page and native request handler in Chromium |
-| [npm package](../boilerplates/package/README.md) | A Jayess source package that applications can import |
+| [`webserver`](../compiler/boilerplates/webserver/README.md) | A native HTTP server with `jayess:express` |
+| [`webgui`](../compiler/boilerplates/webgui/README.md) | A desktop window with a bundled page in the system WebView |
+| [`cef`](../compiler/boilerplates/cef/README.md) | A bundled page and native request handler in Chromium |
+| [`general`](../compiler/boilerplates/general/README.md) | A minimal native executable with a `main()` entry point |
+| [`package`](../compiler/boilerplates/package/README.md) | A Jayess source package that applications can import |
+
+## Create a project
+
+```sh
+jayess boilerplate --help
+jayess boilerplate general
+jayess boilerplate cef
+jayess boilerplate cef my-app ./subdirectory
+```
+
+The creation commands make `./general`, `./cef`, and
+`./subdirectory/my-app`, respectively. If you want the default project name with an
+explicit parent, pass an empty name, as in
+`jayess boilerplate cef "" ./subdirectory`.
+Use a lowercase name beginning with a letter or digit. Later characters
+can also include hyphens and underscores. The name is limited to 214
+characters and must be valid as a Windows directory name. Jayess creates
+missing parent directories and rejects an existing project directory.
+
+In the GUI, open **Create project**, choose a boilerplate, enter a project
+name, and enter or browse for the parent directory. Select **Create
+project**. The result shows the path to your new folder.
+
+The compiler copies the embedded starter files. Creating a project
+requires neither an installed Rust toolchain nor Node.js.
 
 ## Manifest settings
 

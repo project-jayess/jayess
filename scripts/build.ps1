@@ -8,14 +8,15 @@ if ($Target -in 'host', 'gui') { $Target = $hostTarget }
 if ($Target -eq 'mac') { $Target = 'mac-arm64' }
 $row = Get-Content (Join-Path $PSScriptRoot 'targets.txt') | Where-Object { $_.Split('|')[0] -ceq $Target }
 if (!$row) { throw "Unsupported Rust target '$Target' on this build host." }
-$name, $triple, $folder = $row.Split('|')
+$name, $triple, $platformName = $row.Split('|')
 $suffix = if ($name -eq 'win64') { '.exe' } else { '' }
 $work = (New-Item -ItemType Directory -Force -Path (Join-Path $repo "temp/b-$([guid]::NewGuid().ToString('N').Substring(0,8))")).FullName
 $version = (Get-Content (Join-Path $repo package.json) -Raw | ConvertFrom-Json).version
-$hostFolder = Join-Path $repo 'dist/windows-x64'
-$local = Join-Path $hostFolder "jayess-$version-windows-x64.exe"
+$destination = Join-Path $repo dist
+$local = Join-Path $destination "jayess-$version-windows-x64.exe"
 if ($hostTarget -and !(Test-Path -LiteralPath $local -PathType Leaf)) {
-    $local = (Get-ChildItem -LiteralPath $hostFolder -Filter 'jayess-*.exe' -File -ErrorAction SilentlyContinue |
+    $legacy = Join-Path $destination 'windows-x64'
+    $local = (Get-ChildItem -LiteralPath $destination,$legacy -Filter 'jayess-*-windows-x64.exe' -File -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
 if (!$Compiler) { $Compiler = $env:JAYESS_COMPILER }
@@ -31,14 +32,13 @@ if ($Compiler) {
 }
 
 $settings = & (Join-Path $PSScriptRoot 'stage-brand.ps1') -Work $work -Gui:$gui
-$destination = Join-Path $repo "dist/$folder"
 $project = Join-Path $work project
 if ($gui) {
     $entry = Join-Path $repo 'compiler/gui/main.js'
     $artifact = & $Compiler $entry --package-json $settings -o $project
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $artifact -PathType Leaf)) { throw 'GUI build failed.' }
     & (Join-Path $PSScriptRoot 'embed-toolchain.ps1') -Executable $artifact -Target $triple
-    & (Join-Path $PSScriptRoot 'stage-gui.ps1') -Executable $artifact -Destination (Join-Path $destination "jayess-gui-$version-$folder") -Version $version
+    & (Join-Path $PSScriptRoot 'stage-gui.ps1') -Executable $artifact -Destination (Join-Path $destination "jayess-gui-$version-$platformName") -Version $version
     return
 }
 
@@ -51,9 +51,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Cargo build failed.' }
 $artifact = Join-Path $build "$triple/release/jayess_program$suffix"
 & (Join-Path $PSScriptRoot 'embed-toolchain.ps1') -Executable $artifact -Target $triple
 New-Item -ItemType Directory -Path $destination -Force | Out-Null
-$versioned = Join-Path $destination "jayess-$version-$folder$suffix"
+$versioned = Join-Path $destination "jayess-$version-$platformName$suffix"
 Copy-Item -LiteralPath $artifact -Destination $versioned -Force
-if ($folder.StartsWith('linux-')) {
+if ($platformName.StartsWith('linux-')) {
     Copy-Item -LiteralPath (Join-Path $work 'jayess_logo_256x256.png') -Destination (Join-Path $destination 'jayess.png') -Force
 }
 $versioned

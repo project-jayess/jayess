@@ -1,5 +1,9 @@
 # Native Jayess CLI
 
+Use `jayess boilerplate <template> [projectName] [dirpath]` to create a
+starter project. Run `jayess boilerplate --help` for the available
+templates. [Starter projects](boilerplates.md)
+
 Use the executable for your platform from a Jayess release or build it
 from the [source checkout](../README.md#build-the-compiler). The examples
 assume it is available as `jayess` on PATH.

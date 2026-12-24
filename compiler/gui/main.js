@@ -1,7 +1,7 @@
 import { waitSync } from "jayess:async";
 import { loadDir } from "jayess:cef";
 import { openDirectory, openFile } from "jayess:dialog";
-import { buildFromRequest } from "./request.js";
+import { compilerRequest } from "./request.js";
 
 function main() {
   const window = loadDir("./site", { title: "Jayess Compiler", width: 820, height: 820 });
@@ -12,6 +12,9 @@ function main() {
     if (job === "directory") {
       return waitSync(openDirectory({ title: "Select an empty output directory" })) ?? "";
     }
+    if (job === "projectParent") {
+      return waitSync(openDirectory({ title: "Select a parent directory for the new project" })) ?? "";
+    }
     if (job === "toolchain") {
       return waitSync(openDirectory({ title: "Select a Rust toolchain directory" })) ?? "";
     }
@@ -21,7 +24,7 @@ function main() {
     if (job === "icon") {
       return waitSync(openFile({ title: "Select an executable icon", filters: [{ name: "Icon images", extensions: ["ico", "png", "jpg", "jpeg", "gif", "bmp", "webp", "tif", "tiff", "pnm", "tga"] }] })) ?? "";
     }
-    return buildFromRequest(job, payload);
+    return compilerRequest(job, payload);
   });
   return 0;
 }

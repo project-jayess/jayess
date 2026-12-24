@@ -1,0 +1,20 @@
+{
+  "name": "jayess-general",
+  "version": "0.0.1",
+  "description": "A general-purpose native Jayess executable",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "jayess": {
+    "console": true,
+    "outputName": "",
+    "versionedArtifacts": true,
+    "versionedOutputDir": false,
+    "dirs": [],
+    "rustCrates": {},
+    "projectKind": "auto",
+    "catchExportErrors": false,
+    "exportParameters": {},
+    "exportReturns": {}
+  }
+}

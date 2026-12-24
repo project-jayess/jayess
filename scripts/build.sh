@@ -35,22 +35,23 @@ if $gui && ! command -v zip >/dev/null; then
 fi
 row=$(awk -F '|' -v target="$target" '$1 == target { print; exit }' scripts/targets.txt)
 [[ -n "$row" ]] || { echo "Unsupported Rust target: $target" >&2; exit 1; }
-IFS='|' read -r name triple folder <<< "$row"
-folder=${folder%$'\r'}
+IFS='|' read -r name triple platform <<< "$row"
+platform=${platform%$'\r'}
 suffix=''
 [[ "$name" != win64 ]] || suffix=.exe
 version=$(sed -nE 's/^[[:space:]]*"version":[[:space:]]*"([0-9A-Za-z.+-]+)"[[:space:]]*,?[[:space:]]*$/\1/p' package.json)
 [[ "$version" =~ ^[0-9][0-9A-Za-z.+-]*$ ]] || { echo "Invalid package version." >&2; exit 1; }
 mkdir -p "$root/temp"
 work=$(mktemp -d "$root/temp/b-XXXXXXXX")
+destination="$root/dist"
 
 if [[ -z "$compiler" ]]; then
-  host_folder=$(awk -F '|' -v target="$host" '$1 == target { print $3; exit }' scripts/targets.txt)
-  host_folder="$root/dist/${host_folder%$'\r'}"
-  local_compiler="$host_folder/jayess-$version-${host_folder##*/}"
+  host_platform=$(awk -F '|' -v target="$host" '$1 == target { print $3; exit }' scripts/targets.txt)
+  host_platform=${host_platform%$'\r'}
+  local_compiler="$destination/jayess-$version-$host_platform"
   if [[ -n "$host" && ! -x "$local_compiler" ]]; then
     local_compiler=''
-    for candidate in "$host_folder"/jayess-*; do
+    for candidate in "$destination"/jayess-*-"$host_platform" "$destination/$host_platform"/jayess-*-"$host_platform"; do
       if [[ -f "$candidate" && -x "$candidate" && ( -z "$local_compiler" || "$candidate" -nt "$local_compiler" ) ]]; then
         local_compiler=$candidate
       fi
@@ -69,12 +70,11 @@ fi
 
 icon="$root/assets/jayess_logo_256x256.png"
 options=(--package-json "$root/compiler/package.json" --icon "$icon" -o "$work/project")
-destination="$root/dist/$folder"
 if $gui; then
   artifact=$("$compiler" "$root/compiler/gui/main.js" "${options[@]}" \
     --output-name jayess-gui --no-versioned-artifacts)
   bash scripts/embed-toolchain.sh "$artifact" "$triple" "$work"
-  bash scripts/stage-gui.sh "$artifact" "$destination/jayess-gui-$version-$folder"
+  bash scripts/stage-gui.sh "$artifact" "$destination/jayess-gui-$version-$platform"
   exit 0
 fi
 
@@ -83,9 +83,9 @@ cargo build --release --target "$triple" --manifest-path "$manifest" --target-di
 artifact="$work/target/$triple/release/jayess_program$suffix"
 bash scripts/embed-toolchain.sh "$artifact" "$triple" "$work"
 mkdir -p "$destination"
-versioned="$destination/jayess-$version-$folder$suffix"
+versioned="$destination/jayess-$version-$platform$suffix"
 cp -p "$artifact" "$versioned"
-if [[ "$folder" == linux-* ]]; then
+if [[ "$platform" == linux-* ]]; then
   cp "$icon" "$destination/jayess.png"
 fi
 printf '%s\n' "$versioned"

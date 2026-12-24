@@ -3,6 +3,22 @@
   "private": true,
   "jayess": {
     "rustCrates": {
+      "jayess_compiler_version": {
+        "path": "src/native/compiler-version",
+        "packageName": "jayess-compiler-version",
+        "signatures": {
+          "compiler_version": { "parameters": [], "result": "String" }
+        }
+      },
+      "jayess_boilerplate_assets": {
+        "path": "src/native/boilerplate-assets",
+        "packageName": "jayess-boilerplate-assets",
+        "signatures": {
+          "boilerplate_names": { "parameters": [], "result": "String" },
+          "boilerplate_paths": { "parameters": ["&str"], "result": "String" },
+          "boilerplate_text": { "parameters": ["&str", "&str"], "result": "String" }
+        }
+      },
       "jayess_desktop_sources": {
         "path": "src/native/desktop-sources",
         "signatures": {

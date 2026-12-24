@@ -13,6 +13,10 @@ without a toolchain for projects whose dependencies resolve locally.
 
 ## Build and verify
 
+Set the release version in the root `package.json` before building. The
+compiler embeds that value for `jayess --version`, and the staging scripts
+use it in the release executable and GUI bundle names.
+
 Install a development Rust toolchain and the platform's build tools.
 Use Windows PowerShell on Windows or Bash on Linux and macOS. Bash builds
 use curl when the pinned archives are missing. Get a compatible native
@@ -34,8 +38,9 @@ These PowerShell 7 checks use the staged Windows CLI:
 
 ```powershell
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-$compiler = "./dist/windows-x64/jayess-$version-windows-x64.exe"
+$compiler = "./dist/jayess-$version-windows-x64.exe"
 ./test/native-cli.ps1 -Compiler $compiler
+./test/boilerplates.ps1 -Compiler $compiler
 ./test/native-corpus.ps1 -Compiler $compiler
 ./test/embedded-toolchain.ps1 -Compiler $compiler
 ```
@@ -65,13 +70,13 @@ GUI ZIP includes its CEF runtime and versioned bundle directory.
 
 ## Stage direct executables
 
-Use the `win64` target to write `dist/windows-x64/jayess-<version>-windows-x64.exe`
+Use the `win64` target to write `dist/jayess-<version>-windows-x64.exe`
 with the icon from `assets/`. Use `deb64` for
-`dist/linux-x64/jayess-<version>-linux-x64` and its companion PNG.
+`dist/jayess-<version>-linux-x64` and its companion PNG.
 The platform suffix identifies the target in a GitHub release download.
 Cross-builds require the matching Rust target and a configured target linker.
 If you copy the Linux executable from a Windows filesystem, run
-`chmod +x jayess-0.4.0-linux-x64` on Linux before launching that release.
+`chmod +x jayess-0.5.0-linux-x64` on Linux before launching that release.
 
 ## Linux x64 guest verification
 

@@ -5,6 +5,9 @@ the home of the native Jayess compiler. The CLI and CEF GUI build applications
 using embedded Cargo and rustc. [Use the CLI](docs/compiler-cli.md) ·
 [Use the GUI](docs/compiler-gui.md)
 
+Start a project with `jayess boilerplate general my-app ./projects` or use
+**Create project** in the GUI. [Starter projects](docs/boilerplates.md)
+
 ## Repository layout
 
 - [compiler/src](compiler/src) contains the native CLI entry point in
@@ -47,31 +50,33 @@ in `dist/` or on PATH. Set `JAYESS_COMPILER` to use a native compiler from
 another location. On a fresh clone, get the host CLI from a
 [previous GitHub release](https://github.com/project-jayess/jayess/releases).
 
-| Command | Target | Output |
-| --- | --- | --- |
-| `npm run build` | Detects the host OS and architecture | Matching directory below |
-| `npm run build:win64` | Windows x64 (MSVC) | `dist/windows-x64/jayess-<version>-windows-x64.exe` |
-| `npm run build:deb64` | Linux x64 (GNU) | `dist/linux-x64/jayess-<version>-linux-x64` |
-| `npm run build:arm64` | Linux ARM64 (GNU) | `dist/linux-arm64/jayess-<version>-linux-arm64` |
-| `npm run build:mac` | macOS ARM64 or Intel on an Intel Mac | `dist/<platform>/jayess-<version>-<platform>` using `macos-arm64` or `macos-x64` |
+| Command               | Target                               | Output                                                                |
+| --------------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| `npm run build`       | Detects the host OS and architecture | Matching CLI executable in `dist/`                                    |
+| `npm run build:win64` | Windows x64 (MSVC)                   | `dist/jayess-<version>-windows-x64.exe`                               |
+| `npm run build:deb64` | Linux x64 (GNU)                      | `dist/jayess-<version>-linux-x64`                                     |
+| `npm run build:arm64` | Linux ARM64 (GNU)                    | `dist/jayess-<version>-linux-arm64`                                   |
+| `npm run build:mac`   | macOS ARM64 or Intel on an Intel Mac | `dist/jayess-<version>-<platform>` using `macos-arm64` or `macos-x64` |
 
 The named commands select the Rust target. For a cross-build, install that
 Rust target and configure its linker and SDK for Cargo first.
 The build prints the compiler path, with the version and platform in the
 filename for GitHub release downloads.
+Set the release version in the root `package.json`. The same value is
+embedded in the CLI for `jayess --version`.
 
 ### CEF desktop GUI
 
 Run `npm run build:gui` on the target desktop host. It builds
 `compiler/gui/main.js` and stages the GUI under
-`dist/<platform>/jayess-gui-<version>-<platform>/`.
-The build also writes `dist/<platform>/jayess-gui-<version>-<platform>.zip` with the complete
+`dist/jayess-gui-<version>-<platform>/`.
+The build also writes `dist/jayess-gui-<version>-<platform>.zip` with the complete
 bundle. Install the `zip` command for Linux and macOS GUI builds.
 
-| Platform | Launch path for 0.4.0 |
-| --- | --- |
-| Windows x64 | `dist/windows-x64/jayess-gui-0.4.0-windows-x64/jayess-gui-0.4.0-windows-x64.exe` |
-| Linux x64 | `dist/linux-x64/jayess-gui-0.4.0-linux-x64/jayess-gui-0.4.0-linux-x64` |
+| Platform    | Launch path for 0.5.0                                                |
+| ----------- | -------------------------------------------------------------------- |
+| Windows x64 | `dist/jayess-gui-0.5.0-windows-x64/jayess-gui-0.5.0-windows-x64.exe` |
+| Linux x64   | `dist/jayess-gui-0.5.0-linux-x64/jayess-gui-0.5.0-linux-x64`         |
 
 Keep the CEF resources and `locales/` with the executable. On Windows,
 keep the matching client DLL there too. Linux requires an X11 or XWayland

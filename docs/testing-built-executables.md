@@ -8,14 +8,16 @@ SDK required by the [native build instructions](native-release.md).
 ## CLI
 
 ```powershell
-$compiler = './dist/windows-x64/jayess-0.4.0-windows-x64.exe'
+$version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+$compiler = "./dist/jayess-$version-windows-x64.exe"
 ./test/native-cli.ps1 -Compiler $compiler
+./test/boilerplates.ps1 -Compiler $compiler
 ./test/cli-output-options.ps1 -Compiler $compiler
 ./test/embedded-toolchain.ps1 -Compiler $compiler
 ./test/native-corpus.ps1 -Compiler $compiler
 ```
 
-On Linux x64, set `$compiler = './dist/linux-x64/jayess-0.4.0-linux-x64'` and give
+On Linux x64, set `$compiler = "./dist/jayess-$version-linux-x64"` and give
 the file execute permission if needed. The corpus builds and runs the
 manual fixtures for loops, closures, patterns, and modules. It also builds
 the versioned shared library and checks the C header.
@@ -37,13 +39,15 @@ $LASTEXITCODE
 
 ```powershell
 ./test/gui-compiler.ps1 -Compiler $compiler
-./test/gui-window.ps1 -Executable ./dist/windows-x64/jayess-gui-0.4.0-windows-x64/jayess-gui-0.4.0-windows-x64.exe
+$gui = "jayess-gui-$version-windows-x64"
+./test/gui-window.ps1 -Executable "./dist/$gui/$gui.exe"
 ```
 
 Run the window test from a Windows desktop session with the packaged CEF
 runtime in place. It uses UI Automation to submit a native build in the
 packaged window, then runs the resulting program. Cargo, rustc, and Node.js
-are removed from the GUI's PATH during the check.
+are removed from the GUI's PATH during the check. It also submits the
+**Create project** form and checks the new starter's manifest and page.
 
 ## Linux CEF GUI
 
@@ -53,7 +57,7 @@ For systems that use Chromium's setuid sandbox, follow the
 before running the packaged-window smoke test against the installed bundle:
 
 ```sh
-bash test/gui-window.sh /opt/jayess/jayess-gui-0.4.0-linux-x64/jayess-gui-0.4.0-linux-x64
+bash test/gui-window.sh /opt/jayess/jayess-gui-0.5.0-linux-x64/jayess-gui-0.5.0-linux-x64
 ```
 
 The test uses software rendering, submits a native build in the CEF

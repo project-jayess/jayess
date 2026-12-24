@@ -6,10 +6,15 @@
   <title>Jayess Compiler</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="create-project.js" defer></script>
 </head>
 <body>
   <main>
-    <header class="title"><img src="logo.png" width="48" height="48" alt=""><h1>Jayess Compiler</h1></header>
+    <header class="title">
+      <img src="logo.png" width="48" height="48" alt="">
+      <h1>Jayess Compiler</h1>
+      <a href="#create-project">Create project</a>
+    </header>
     <form>
       <label for="entry">Entry file</label>
       <div class="path">
@@ -61,6 +66,23 @@
     </form>
     <h2 id="result-label">Result</h2>
     <pre id="result" role="status" aria-labelledby="result-label">Ready</pre>
+    <section id="create-project" aria-labelledby="create-project-label">
+      <h2 id="create-project-label">Create project</h2>
+      <form id="project-form">
+        <label for="projectTemplate">Boilerplate</label>
+        <select id="projectTemplate" required></select>
+        <label for="projectName">Project name</label>
+        <input id="projectName" required placeholder="my-app" spellcheck="false">
+        <label for="projectParent">Parent directory</label>
+        <div class="path">
+          <input id="projectParent" required placeholder="/path/to/projects">
+          <button type="button" id="pickProjectParent">Browse</button>
+        </div>
+        <p>Jayess creates a new folder with your project name inside this directory.</p>
+        <button type="submit" class="primary">Create project</button>
+        <pre id="project-result" role="status" aria-label="Project result" hidden></pre>
+      </form>
+    </section>
   </main>
 </body>
 </html>

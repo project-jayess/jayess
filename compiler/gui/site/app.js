@@ -3,17 +3,18 @@ const entry = document.querySelector("#entry");
 const output = document.querySelector("#output");
 const result = document.querySelector("#result");
 
-async function request(job, payload, pending, receive) {
-  const buttons = [...form.querySelectorAll("button")];
+async function request(job, payload, pending, receive, status = result) {
+  const buttons = [...document.querySelectorAll("form button")];
   for (const button of buttons) button.disabled = true;
-  result.dataset.error = "false";
-  result.textContent = pending;
+  status.hidden = false;
+  status.dataset.error = "false";
+  status.textContent = pending;
   try {
     const reply = await window.jayess.request(job, payload);
     receive(reply);
   } catch (error) {
-    result.dataset.error = "true";
-    result.textContent = error?.message ?? String(error);
+    status.dataset.error = "true";
+    status.textContent = error?.message ?? String(error);
   } finally {
     for (const button of buttons) button.disabled = false;
   }

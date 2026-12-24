@@ -11,6 +11,8 @@ $destination = Join-Path $work out
 $paths = @{
     'Entry file' = Join-Path $repo 'custom-test/native-compiler/main.js'
     'Output directory' = $destination
+    'Project name' = 'gui-starter'
+    'Parent directory' = $work
 }
 $version = (Get-Content -Raw -LiteralPath (Join-Path $repo package.json) | ConvertFrom-Json).version
 $original = @{ Path = $env:Path; RUSTC = $env:RUSTC; CARGO_HOME = $env:CARGO_HOME; JAYESS_TOOLCHAIN_CACHE = $env:JAYESS_TOOLCHAIN_CACHE }
@@ -28,6 +30,7 @@ try {
     $app = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
     $fields = @{}
     $build = $null
+    $create = $null
     for ($attempt = 0; $attempt -lt 45; $attempt++) {
         $app.Refresh()
         if ($app.HasExited) { throw "The GUI exited with status $($app.ExitCode)." }
@@ -39,12 +42,13 @@ try {
                 $type = $node.Current.ControlType
                 if ($paths.ContainsKey($name) -and $type -eq [System.Windows.Automation.ControlType]::Edit) { $fields[$name] = $node }
                 if ($name -eq 'Build native' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $build = $node }
+                if ($name -eq 'Create project' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $create = $node }
             }
-            if ($build -and $fields.Count -eq $paths.Count) { break }
+            if ($build -and $create -and $fields.Count -eq $paths.Count) { break }
         }
         Start-Sleep -Milliseconds 400
     }
-    if (!$build -or $fields.Count -ne $paths.Count) { throw 'The compiler form is missing its native build controls.' }
+    if (!$build -or !$create -or $fields.Count -ne $paths.Count) { throw 'The compiler window is missing its build or project controls.' }
     foreach ($item in $paths.GetEnumerator()) {
         $fields[$item.Key].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($item.Value)
     }
@@ -64,6 +68,17 @@ try {
         throw 'The GUI did not initialize its embedded toolchain.'
     }
     Write-Output 'The packaged GUI built and ran the manual probe with Cargo, rustc, and Node.js off PATH.'
+    $create.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $manifest = Join-Path $work 'gui-starter/package.json'
+    $site = Join-Path $work 'gui-starter/src/site/index.html'
+    for ($attempt = 0; $attempt -lt 30 -and !(Test-Path -LiteralPath $site); $attempt++) {
+        Start-Sleep -Milliseconds 400
+    }
+    if (!(Test-Path -LiteralPath $site -PathType Leaf) -or
+        (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).name -cne 'gui-starter') {
+        throw 'The GUI did not create the named starter project.'
+    }
+    Write-Output 'The packaged GUI created a project from its embedded CEF boilerplate.'
 } finally {
     if ($app -and !$app.HasExited) {
         if (!$app.CloseMainWindow() -or !$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
