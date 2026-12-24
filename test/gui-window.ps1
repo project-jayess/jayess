@@ -1,0 +1,73 @@
+param([Parameter(Mandatory)] [string] $Executable)
+
+$ErrorActionPreference = 'Stop'
+if (!$IsWindows) { throw 'This window test uses Windows UI Automation.' }
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$exe = (Resolve-Path -LiteralPath $Executable).Path
+$id = [guid]::NewGuid().ToString('N').Substring(0, 8)
+$work = (New-Item -ItemType Directory -Force -Path (Join-Path $repo "temp/gv-$id")).FullName
+$destination = Join-Path $work out
+$paths = @{
+    'Entry file' = Join-Path $repo 'custom-test/native-compiler/main.js'
+    'Output directory' = $destination
+}
+$version = (Get-Content -Raw -LiteralPath (Join-Path $repo package.json) | ConvertFrom-Json).version
+$original = @{ Path = $env:Path; RUSTC = $env:RUSTC; CARGO_HOME = $env:CARGO_HOME; JAYESS_TOOLCHAIN_CACHE = $env:JAYESS_TOOLCHAIN_CACHE }
+$app = $null
+try {
+    $tools = 'cargo.exe', 'rustc.exe', 'node.exe'
+    $env:Path = ($original.Path.Split(';') | Where-Object {
+        $directory = $_
+        $directory -and !($tools | Where-Object { Test-Path (Join-Path $directory $_) })
+    }) -join ';'
+    if (Get-Command $tools -CommandType Application -ErrorAction SilentlyContinue) { throw 'Unexpected build tool on PATH.' }
+    $env:RUSTC = Join-Path $work nonexistent-rustc
+    $env:CARGO_HOME = Join-Path $work cargo
+    $env:JAYESS_TOOLCHAIN_CACHE = Join-Path $work rust
+    $app = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
+    $fields = @{}
+    $build = $null
+    for ($attempt = 0; $attempt -lt 45; $attempt++) {
+        $app.Refresh()
+        if ($app.HasExited) { throw "The GUI exited with status $($app.ExitCode)." }
+        if ($app.MainWindowHandle -ne 0) {
+            $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+            $nodes = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+            foreach ($node in $nodes) {
+                $name = $node.Current.Name
+                $type = $node.Current.ControlType
+                if ($paths.ContainsKey($name) -and $type -eq [System.Windows.Automation.ControlType]::Edit) { $fields[$name] = $node }
+                if ($name -eq 'Build native' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $build = $node }
+            }
+            if ($build -and $fields.Count -eq $paths.Count) { break }
+        }
+        Start-Sleep -Milliseconds 400
+    }
+    if (!$build -or $fields.Count -ne $paths.Count) { throw 'The compiler form is missing its native build controls.' }
+    foreach ($item in $paths.GetEnumerator()) {
+        $fields[$item.Key].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($item.Value)
+    }
+    $build.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $program = Join-Path $destination "target/debug/jayess_program-$version.exe"
+    for ($attempt = 0; $attempt -lt 180 -and !(Test-Path -LiteralPath $program); $attempt++) {
+        if ($app.HasExited) { throw 'The GUI exited during the build.' }
+        Start-Sleep -Seconds 1
+    }
+    if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "No executable produced at $program." }
+    $answer = & $program
+    if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw 'The GUI-built program returned the wrong result.' }
+    if (Test-Path -LiteralPath (Join-Path $destination 'target/debug/jayess_program.exe')) {
+        throw 'The GUI build left an unversioned executable beside the versioned output.'
+    }
+    if (!(Get-ChildItem $env:JAYESS_TOOLCHAIN_CACHE -Directory | Where-Object { Test-Path (Join-Path $_.FullName '.complete') })) {
+        throw 'The GUI did not initialize its embedded toolchain.'
+    }
+    Write-Output 'The packaged GUI built and ran the manual probe with Cargo, rustc, and Node.js off PATH.'
+} finally {
+    if ($app -and !$app.HasExited) {
+        if (!$app.CloseMainWindow() -or !$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
+    }
+    foreach ($name in $original.Keys) { [Environment]::SetEnvironmentVariable($name, $original[$name]) }
+}
+exit 0

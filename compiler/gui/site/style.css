@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #e5ebf4;
+  background: #101722;
+}
+
+body { margin: 0; }
+main { max-width: 680px; margin: auto; padding: 36px 24px; }
+h1 { font-size: 1.8rem; margin: 0; }
+.title { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+h2 { font-size: 1rem; margin-top: 24px; }
+form { padding: 22px; background: #172233; border: 1px solid #314057; border-radius: 12px; }
+label { display: block; margin: 0 0 8px; font-weight: 600; }
+.path { display: flex; gap: 8px; margin-bottom: 18px; }
+input, button, select {
+  padding: 10px 12px;
+  border: 1px solid #50617b;
+  border-radius: 6px;
+  color: inherit;
+  background: #101722;
+  font: inherit;
+}
+input { min-width: 0; flex: 1; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #8fd9ff; outline-offset: 2px; }
+.primary { color: #0d1928; background: #8fd9ff; border-color: #8fd9ff; font-weight: 650; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+details { border-top: 1px solid #314057; padding-top: 12px; margin-bottom: 18px; }
+summary { cursor: pointer; font-weight: 650; margin-bottom: 12px; }
+details > input, details > select { display: block; box-sizing: border-box; width: 100%; margin-bottom: 14px; }
+p { color: #b4c0d2; margin: -8px 0 18px; }
+pre { min-height: 60px; margin: 0; padding: 14px; background: #172233; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre[data-error="true"] { color: #ffb8b9; }

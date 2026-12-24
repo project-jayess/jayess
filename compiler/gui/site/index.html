@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jayess Compiler</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="title"><img src="logo.png" width="48" height="48" alt=""><h1>Jayess Compiler</h1></header>
+    <form>
+      <label for="entry">Entry file</label>
+      <div class="path">
+        <input id="entry" required placeholder="src/main.js">
+        <button type="button" data-picker="entry">Browse</button>
+      </div>
+      <label for="output">Output directory</label>
+      <div class="path">
+        <input id="output" required value="build">
+        <button type="button" data-picker="directory">Browse</button>
+      </div>
+      <p>Use a new or empty directory for each build.</p>
+      <details open>
+        <summary>Compiler options</summary>
+        <label for="outputName">Output filename stem</label>
+        <input id="outputName" placeholder="Default: jayess_program">
+        <label for="packageJson">Package manifest</label>
+        <div class="path">
+          <input id="packageJson" placeholder="Automatically discover package.json">
+          <button type="button" data-picker="packageJson">Browse</button>
+        </div>
+        <label for="icon">Executable icon</label>
+        <div class="path">
+          <input id="icon" placeholder="Use project settings">
+          <button type="button" data-picker="icon">Browse</button>
+        </div>
+        <label for="versionedArtifacts">Version in artifact filename</label>
+        <select id="versionedArtifacts">
+          <option value="">Use project settings</option>
+          <option value="true">Include version</option>
+          <option value="false">Exclude version</option>
+        </select>
+        <label for="toolchain">Rust toolchain</label>
+        <div class="path">
+          <input id="toolchain" placeholder="Embedded by default. Enter system or a toolchain path.">
+          <button type="button" data-picker="toolchain">Browse</button>
+        </div>
+        <label for="versionedOutputDir">Version in output directory</label>
+        <select id="versionedOutputDir">
+          <option value="">Use project settings</option>
+          <option value="true">Add version subdirectory</option>
+          <option value="false">Use the selected directory</option>
+        </select>
+      </details>
+      <div class="actions">
+        <button type="submit" value="build" class="primary">Build native</button>
+        <button type="submit" value="emit-rust">Transpile into Rust</button>
+      </div>
+    </form>
+    <h2 id="result-label">Result</h2>
+    <pre id="result" role="status" aria-labelledby="result-label">Ready</pre>
+  </main>
+</body>
+</html>

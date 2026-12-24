@@ -1,0 +1,70 @@
+name: Verify native compiler releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        type: choice
+        required: true
+        options:
+          - windows-x64
+          - linux-x64
+          - macos-arm64
+      bootstrap_tag:
+        description: GitHub release tag containing a native CLI for this platform
+        type: string
+        required: true
+      bootstrap_version:
+        description: Version in the bootstrap CLI filename
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-2022","linux-x64":"ubuntu-24.04","macos-arm64":"macos-15"}')[inputs.platform] }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      JAYESS_PLATFORM: ${{ inputs.platform }}
+      JAYESS_BOOTSTRAP_TAG: ${{ inputs.bootstrap_tag }}
+      JAYESS_BOOTSTRAP_VERSION: ${{ inputs.bootstrap_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download bootstrap, build, and verify the native CLI
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:JAYESS_BOOTSTRAP_VERSION -cnotmatch '^[0-9][0-9A-Za-z.+-]*$') {
+            throw 'Invalid bootstrap version.'
+          }
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          $filename = "jayess-$env:JAYESS_BOOTSTRAP_VERSION-$env:JAYESS_PLATFORM$suffix"
+          $tag = [uri]::EscapeDataString($env:JAYESS_BOOTSTRAP_TAG)
+          $work = (New-Item -ItemType Directory -Path temp/bootstrap -Force).FullName
+          $bootstrap = Join-Path $work $filename
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$filename" -OutFile $bootstrap
+          if (!$IsWindows) {
+            chmod +x $bootstrap
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          rustup toolchain install stable --profile minimal
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:RUSTUP_TOOLCHAIN = 'stable'
+          if ($IsWindows) { ./scripts/build.ps1 host -Compiler $bootstrap }
+          else { bash scripts/build.sh host --compiler $bootstrap }
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $executable = "dist/$env:JAYESS_PLATFORM/jayess-$version-$env:JAYESS_PLATFORM$suffix"
+          ./test/native-cli.ps1 -Compiler $executable
+          ./test/native-corpus.ps1 -Compiler $executable
+          ./test/embedded-toolchain.ps1 -Compiler $executable
+          "JAYESS_EXECUTABLE=$executable" >> $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jayess-${{ inputs.platform }}
+          path: ${{ env.JAYESS_EXECUTABLE }}
+          if-no-files-found: error

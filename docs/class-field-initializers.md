@@ -1,0 +1,37 @@
+# Reading earlier fields during instance initialization
+
+> Node.js probe commands below use the [historical runner setup](workflow.md#historical-nodejs-runners).
+> To build a fixture directly, see [Testing built executables](testing-built-executables.md).
+
+Each `new` evaluates instance field initializers once in declaration
+order. An initializer can use `this.field` to read a field declared
+earlier, including a field that holds a callable. Names outside that
+access resolve in the class's module scope. The constructor body runs
+after all field values are ready.
+
+```js
+const base = 19;
+
+class Score {
+  start = base;
+  total = this.start + 23;
+}
+
+function main() {
+  const score = new Score();
+  return score.total;
+}
+```
+
+Shared values retain their identity. If `shared = this.stats` follows
+`stats = { value: 19 }`, both fields refer to the same object. A second
+instance evaluates the literal again and receives an independent object.
+
+During initialization, reads of later fields and closures that capture
+`this` directly in an initializer produce diagnostics. An initializer
+can also make a direct method call on the receiver. [Initializer method calls](class-initializer-methods.md)
+
+Run `node custom-test/class-field-initializers/run.js` to generate Rust
+and build the native probe. The executable in
+`custom-test/class-field-initializers/dist/` prints `42` after checking
+evaluation order, constructor scope, and sharing between fields.

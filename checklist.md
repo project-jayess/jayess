@@ -1,0 +1,778 @@
+# Jayess compiler implementation checklist
+
+## Pending work
+
+### Native Jayess compiler
+
+- [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
+- [x] Build stage 1 rustc, the standard library, and Cargo from the pinned upstream sources in a separate checkout. Repeat the native corpus with the locally built toolchain.
+- [x] Bootstrap the Jayess CLI from `compiler/src/main.js` with the pinned published compiler and verify Rust emission and native builds on Windows.
+- [x] Add version reporting and equals-style options. Verify CLI arguments, diagnostics, and exit codes through the native executable.
+- [x] Build the compiler with its own native executable and use the resulting compiler to build and run a Jayess program on Windows with Node.js and npm removed from PATH.
+- [x] Exercise the self-built compiler against representative imported fixtures for closures and escaping bindings, loops, patterns, and modules. Check source diagnostics and shared library output.
+- [x] On Windows, verify deterministic Rust emission, no overwrite, executable and shared-library builds, GUI subsystem selection, and icon embedding. Use the host Rust toolchain for native builds.
+- [x] Build and stage the Windows x64 release for direct use. Verify argument forwarding, stdout, stderr, and exit status.
+- [x] Generalize native executable packaging and add host-specific release checks for Linux x64 and macOS arm64 alongside Windows x64.
+- [x] Cross-build the Jayess compiler for Linux x64 with the pinned Rust toolchain and verify the resulting x86-64 ELF headers.
+- [x] Run the Linux x64 cross-built compiler in an Ubuntu guest, build and run a Jayess application without Node.js on PATH, and verify version reporting, Rust emission, and native execution.
+- [x] Stage branded Windows and Linux CLI executables under `dist/`. Verify the Windows icon resources and run the Linux executable in a Linux guest.
+- [x] Add host-detected and target-specific npm build commands for the native CLI and a separate CEF GUI command. Verify the Windows CLI and GUI builds, and the Linux x64 cross-build.
+- [x] Generate the CEF compiler GUI project with a local page, native path pickers, and native build and Rust emission requests.
+- [x] Run the GUI request handler against the manual fixture and verify the generated Cargo project and native program result.
+- [x] Package the Windows CEF compiler GUI under `dist/windows-x64/jayess-gui-<version>-windows-x64/` and verify window and renderer startup.
+- [x] Build and stage the Linux x64 CEF compiler under `dist/linux-x64/jayess-gui-<version>-linux-x64/`. Verify that the installed GUI builds and runs the native probe on Ubuntu under Xvfb. [Linux CEF GUI test](docs/testing-built-executables.md#linux-cef-gui)
+- [x] Submit a Transpile into Rust request through the packaged CEF window and verify the resulting Cargo manifest.
+- [x] Build versioned compiler executables and expose shared output names, manifest and icon overrides, and independent version controls in the CLI and GUI.
+- [x] Integrate pinned Rust component archives into the CLI and CEF launchers. Resolve both Cargo dependency discovery and native builds through the selected toolchain.
+- [x] Build and run the manual probe with Cargo and rustc off PATH using the Windows CLI, Windows CEF GUI, and Linux x64 CLI in an Ubuntu guest.
+- [x] Verify an explicit toolchain directory, and fresh Cargo registry dependency discovery with the embedded executable.
+- [x] Run the versioned Windows and Linux x64 CLIs against the manual corpus and call the generated shared libraries from native hosts. Submit a native build through the packaged Windows CEF window. [Testing built executables](docs/testing-built-executables.md)
+- [x] Document native CLI and GUI builds, embedded Cargo, project settings, and the built-executable test workflow. Label historical Node.js runners in feature guides. [Native CLI](docs/compiler-cli.md) · [Development workflow](docs/workflow.md)
+- [x] Use Windows PowerShell and Bash for native builds and toolchain integration. Keep npm commands as optional build shortcuts. [Build the compiler](README.md#build-the-compiler)
+- [x] Stage only versioned CLI and GUI release executables. Verify that native CLI and GUI application builds leave one final executable when versioning is enabled. [Versioned artifact names](docs/project-settings.md#versioned-artifact-names)
+- [x] Include the target platform in CLI downloads, GUI bundle directories, and GUI ZIP names for GitHub releases. Verify that the renamed Windows and Linux GUI packages still build and run applications. [Stage direct executables](docs/native-release.md#stage-direct-executables)
+
+- [x] Distribute the compiler as native GitHub release assets and verify direct CLI builds. [Release workflow](docs/native-release.md)
+
+### Deferred macOS work
+
+- [ ] Run the hosted macOS arm64 release build and verify its native package.
+
+Resume native media support and run the window, dialog, WebView, app-bundle,
+and packed compiler probes when macOS hardware is available.
+[Native desktop verification](docs/native-desktop-verification.md)
+
+- [ ] Run the packaged CEF app on macOS and verify renderer startup, a native request from the bundled page, and clean shutdown. [macOS CEF probe](docs/cef-macos.md)
+
+## Completed compiler work
+
+### Native desktop and JSX
+
+- [x] Attach native GPU renderers beside HTML panels in WebGUI and CEF. Verify renderer output, browser controls, and cleanup on Windows through both compiler paths. [Native GPU rendering](docs/browser-gpu.md)
+- [x] Add optional `jayess:cef` with shared browser windows, site packaging, and native messaging. Verify source-only generation and native Windows apps with both compiler paths. [CEF](docs/cef.md)
+- [x] Package Windows CEF applications with Chromium's subprocess sandbox. Verify browser requests, shutdown, and renderer integrity with both compilers. [Windows CEF packaging](docs/cef-windows.md)
+- [x] Run the native CEF demo on Linux X11. Verify a bundled page request and clean browser and window shutdown on Xvfb. [CEF](docs/cef.md)
+- [x] Assemble macOS CEF app bundles through both compiler paths. Stage the supplied framework, sandbox library, helper apps, and optional app icon. [macOS CEF packaging](docs/cef-macos.md)
+- [x] Verify macOS bundle assembly against the official Apple Silicon CEF distribution. Compare every framework file and check all five helper app layouts. [macOS packaging verification](docs/cef-macos.md)
+- [x] Share positioning, opacity, always-on-top, resizing, and title-bar options across all WebGUI launch calls. Verify native settings and custom title-bar buttons with both Windows compiler paths. [WebGUI window options](docs/webgui-window-options.md)
+- [x] Provide a runnable `loadDir` demo with bundled HTML, CSS, and JavaScript. Verify the form receives native greetings and displays the request count updated by `window.run`. [WebGUI demo](docs/webgui.md#pack-local-pages)
+- [x] Route WebGUI page requests to a native Jayess handler and return a promise reply. Verify event-driven scripts, origin scoping, and requests on both Windows compiler paths. [WebGUI requests](docs/webgui-requests.md)
+- [x] Return WebGUI window handles that queue scripts, package explicit file lists and whole directories, and show an error page for a missing index. Verify native timer dispatch and both Windows compiler paths. [WebGUI](docs/webgui.md)
+- [x] Add single-call WebGUI launch for URLs, inline HTML, and packaged pages. Verify source-only and native builds in both compilers and run the Windows demo. [WebGUI](docs/webgui.md)
+- [x] Build and present raw RGBA window frames through both compiler paths. Verify deferred presentation, window closure, and frame callbacks. [Native windows](docs/window.md)
+- [x] Preserve OS dialogs and independent WebView children. Verify dialog option validation with both compilers and packaged pages, placement, focus, and cleanup on Windows. [Native desktop verification](docs/native-desktop-verification.md)
+- [x] Emit native video frames as RGBA byte buffers through the platform decoder. [Native media](docs/media.md)
+- [x] Compile JSX markup with escaped scalar values, typed component props, and child collections. Preserve interpolation order when generators suspend. [JSX markup](docs/scene-markup.md)
+- [x] Drain native events into repeatable batches and dispatch coalesced events to typed callbacks. Track the target frame rate and measured presentations separately. [Window callbacks](docs/window-callbacks.md)
+- [x] Add a development runner that rebuilds when project files change, including bundled assets, and restarts the app after a successful build. [Development mode](docs/dev-mode.md)
+- [x] Configure dev watch directories and excluded subtrees through `jayess.watch` or CLI flags. Verify rebuilds for included edits and per-list CLI overrides. [Watch directories](docs/dev-mode.md#watch-directories)
+
+### Project package settings
+
+[Project settings and executable icons](docs/project-settings.md)
+
+- [x] Discover the entry project's package manifest and accept an explicit `packageJson` option in both file APIs and compiler implementations.
+- [x] Use compiler defaults and direct API options when the project manifest is absent.
+- [x] Read compiler settings from the `jayess` object, preserve string source entries, and use manifest settings to build a shared library.
+- [x] Include the package version in executable and shared-library artifact names by default and honor `jayess.versionedArtifacts` when disabled.
+- [x] Honor `jayess.console` and direct file API overrides. Verify the Windows subsystem in executables built by both compiler implementations. [Windows console setting](docs/project-settings.md#windows-console)
+- [x] Stage the selected image in the generated project and embed ICO or converted raster frames in Windows MSVC executables.
+- [x] Emit a target-specific resource object for Windows GNU executable icons. Verify the icon in the PE linked in GNU mode.
+- [x] Generate PNG and ICNS resources for Linux and macOS. Assemble icon-bearing desktop launchers and app bundles through the Node.js build API and verify their generated contents. [Desktop launcher and bundle outputs](docs/desktop-application-icons.md)
+- [x] Assemble the desktop launcher and app bundle through the standalone compiler library. Verify metadata, resource copies, and exclusive output creation. [Standalone artifact test](test/standalone-desktop-icon.test.js)
+- [x] Launch a generated desktop entry with GIO on Linux and verify execution from a path containing spaces, `%`, and `=`. [Native desktop verification](docs/native-desktop-verification.md)
+
+### Starter projects
+
+- [x] Add copyable Express, WebGUI, CEF, and npm package starters. Verify Rust-only and native builds, HTTP routes, both desktop request bridges, and an app that imports the packaged library on Windows. [Starter projects](docs/boilerplates.md)
+
+### Standalone compiler
+
+[Compiler library APIs, consumer example, and coverage](docs/standalone-compiler.md)
+
+- [x] Export a compiler written in Jayess through the package's `jayess` condition. Expose source-only, project generation, and native build APIs.
+- [x] Resolve relative sources and installed npm packages with exact export keys. Reuse the native JSON parser for package metadata and Cargo artifacts.
+- [x] Resolve [standalone npm export patterns](docs/standalone-compiler.md#current-language-coverage) by specificity, with fallback sources and blocked subpaths. Compile and run the package sample from the native consumer.
+- [x] Link standalone namespace imports from Jayess source packages and supported standard modules through the same export table as named imports. Verify missing members and local shadowing.
+- [x] Add standalone optional property and index reads. Skip computed keys for null receivers and diagnose writes through optional access.
+- [x] Resolve standalone default imports and exports, side-effect imports, local aliases, and named and star re-exports in dependency order. Diagnose duplicate and ambiguous exports and import cycles. [Standalone static modules](docs/standalone-modules.md)
+- [x] Initialize standalone module bindings before the entry point. Preserve live values through named and namespace imports and reject direct writes to imported bindings. [Module probe](custom-test/standalone-modules/run.js)
+- [x] Check standalone function arity and known numeric operand kinds before writing output. Validate numeric Rust argument kinds and keep runtime checks for values that require evaluation. [Standalone Rust imports](docs/standalone-rust-imports.md)
+- [x] Generate standalone Cargo dependencies and wrappers for declared `f64` Rust functions. Reuse matching crate aliases and compare Rust generation with the native build. [Rust crate probe](custom-test/standalone-rust-crate/run.js)
+- [x] Lower standalone classic `for` and `do...while` with scoped bindings, postfix numeric updates, and correct loop transfers. [Loop probe](custom-test/standalone-loops/run.js)
+- [x] Lower standalone fixed array and object spread in literal order. Copy each operand once and preserve nested value identity. [Spread probe](custom-test/standalone-spread/run.js)
+- [x] Bind standalone local array and object patterns with nested defaults and final rest. Verify classic and `for...of` loop headers and one-time source evaluation. [Pattern probe](custom-test/standalone-patterns/run.js)
+- [x] Lower standalone named callable values and expression arrows with immutable local captures. Verify lifetime after return, arity, optional calls, rest parameters, and argument spread order. [Standalone callable values](docs/standalone-callables.md)
+- [x] Implement standalone array callbacks and immutable sequence snapshots. Verify early search results, slot snapshots during callback mutation, and reduction kind checks. [Standalone array callbacks](docs/standalone-array-callbacks.md)
+- [x] Resolve Rust aliases from the package that owns the importing source, with consuming project overrides and legacy fallback. [Rust imports from installed packages](docs/standalone-rust-imports.md#rust-imports-from-installed-packages)
+- [x] Bind typed Rust scalar signatures, including nullable values and borrowed strings. Verify safe integer bounds, character conversions, and type diagnostics in both file build modes. [Standalone Rust scalar signatures](docs/standalone-rust-scalars.md)
+- [x] Handle standalone `try`, `catch`, and `finally`. Preserve typed payload identity and replay returns and loop transfers after cleanup. [Standalone exceptions](docs/standalone-exceptions.md)
+- [x] Add the `jayess:math` and `jayess:number` operations to the standalone compiler. Share call-site argument validation with Rust imports and run the numeric probe in both modes. [Numeric probe](custom-test/numeric-modules/run-standalone.js)
+- [x] Lower standalone block arrows and retain shared mutable bindings across captured closures. Verify escaping closures and isolated control flow. [Closure probe](custom-test/standalone-closures/run.js)
+- [x] Read standalone Rust dependency paths, versions, and features from Cargo manifests and emit `jayess:toml` for file-based projects. [Cargo and TOML probe](custom-test/standalone-cargo/run.js)
+- [x] Lower standalone nested template literals with ordered scalar interpolation, escaped characters, and multiline text. [Template probe](custom-test/template-literals/run-standalone.js)
+- [x] Port literal string operations to the standalone compiler and share checked repetition and Unicode padding with the Node.js emitter. [String probe](custom-test/string/run-standalone.js)
+- [x] Port native path helpers to the standalone compiler and share normalization, relative paths, and record formatting across emitters. [Path probes](docs/path.md)
+- [x] Lower standalone switches with lazy computed labels and scoped arms. Share loop and switch transfers across protected blocks. [Switch probe](custom-test/standalone-switch/run.js)
+- [x] Build versioned standalone shared libraries with scalar C exports, generated headers, and recoverable statuses. Verify ownership from a native host and compile the header as C11. [Shared library probe](docs/standalone-shared-library.md)
+- [x] Discover Rust signatures from local Cargo libraries and cached registry sources, including local re-exports and exact or locked versions. Compare transpile-only and native builds. [Standalone Cargo dependencies](docs/standalone-cargo.md#discover-rust-signatures)
+- [x] Bind standalone function and arrow parameter patterns with defaults, rest, and escaping captures. [Parameter probe](docs/standalone-parameters.md)
+- [x] Lower owned Rust vectors and fixed arrays through checked recursive conversions. Verify nullable elements and borrowed string results. [Rust collections probe](docs/standalone-rust-collections.md)
+- [x] Add standalone JSON serialization and array indexing. Share string quoting with the Node.js emitter and use JSON for direct file API settings. [Standalone JSON probe](docs/json-pretty.md)
+- [x] Lower standalone async declarations, anonymous functions, and arrows to deferred single-use tasks. Preserve eager defaults, local captures, typed throws, and awaited cleanup. [Standalone async](docs/standalone-async.md)
+- [x] Resolve uncached registry dependencies during standalone native builds. Preserve exact and locked versions, pin a resolved range, and remove temporary Cargo metadata files. [Standalone Cargo dependencies](docs/standalone-cargo.md#discover-rust-signatures)
+- [x] Export standalone fixed records and tuples through the C ABI, including nested and nullable layouts. Generate whole-result release functions and verify checked and direct calls from a native host. [Standalone aggregate ABI](docs/standalone-abi-aggregates.md)
+- [x] Convert standalone Rust `Box`, `Rc`, `Arc`, and pinned owner signatures through supported sized values. Copy results through shared views, including nested collections and borrowed strings. [Standalone Rust pointers](docs/standalone-rust-pointers.md)
+- [x] Compose standalone tasks with typed recovery, awaited cleanup, retries, and ordered sequential and concurrent batches. Preserve one-shot handles through snapshots and settlement. [Standalone task composition](docs/standalone-async-batches.md)
+- [x] Bind standalone shared Rust slices, vectors, and fixed arrays, including pinned borrows and views nested inside owning shapes. Keep temporary storage alive through result copying. [Standalone Rust collection views](docs/standalone-rust-views.md)
+- [x] Select and cancel standalone tasks with recorded readiness times, distinct one-shot handles, deadlines, and shared cancellation tokens. Verify ordered reasons, nested waits, and cancellation from a sibling task. [Standalone task selection and cancellation](docs/standalone-task-selection.md)
+- [x] Lower named standalone classes with private and public fields, methods, statics, and inheritance. Preserve receiver identity through base initialization, bound callables, and async method suspension. [Standalone classes](docs/standalone-classes.md)
+- [x] Import Rust owning and pinned pointers to unsized text and slices. Preserve nested view backing and diagnose C strings with embedded NUL bytes. [Standalone Rust owning pointers](docs/standalone-rust-pointers.md)
+- [x] Borrow standalone byte handles through shared, mutable, and pinned Rust slice, vector, and fixed-array references. Detect overlapping borrows before the call and copy returned views. [Standalone Rust byte buffers](docs/standalone-rust-bytes.md)
+- [x] Keep byte handles and guards live for shared and exclusive Rust views within owned and shared borrowed collections. [Standalone Rust byte buffers](docs/standalone-rust-bytes.md)
+- [x] Define standalone computed class fields and methods, reserve known keys, and check conflicts during class definition. [Standalone computed class declarations](docs/standalone-class-keys.md)
+- [x] Diagnose known inherited field mismatches, incompatible assignments, and computed-name overlaps during standalone transpilation. [Standalone class layouts](docs/standalone-class-layouts.md)
+- [x] Resolve standalone class layouts through named function returns, direct arguments, defaults, and awaits. Validate field initializers and definite incompatible writes before emitting either project mode. [Shape inference](docs/standalone-shape-flow.md)
+- [x] Match standalone generator input and completion against inferred scalar, class, and fresh fixed aggregate alternatives while retaining exemplar evaluation. [Generator examples](docs/standalone-shape-flow.md#generator-examples)
+- [x] Port byte ranges, shared buffers, shared encoding primitives, and synchronous, deferred, and background text and byte I/O to the standalone compiler. [Standalone file data](docs/standalone-file-data.md)
+- [x] Resolve standalone shape evidence across known indirect calls, lexical captures, class methods, and bounded recursive return summaries. Use the evidence for generator examples and field diagnostics. [Callable shapes](docs/standalone-call-shapes.md)
+- [x] Check deep standalone storage graphs without recursive traversal. Validate generator completion ownership and preserve the destination of a rejected cyclic write. [Ownership checks](docs/standalone-ownership.md)
+- [x] Port `jayess:process`, `jayess:os`, `jayess:system`, and `jayess:querystring` to the standalone compiler. Verify environment snapshots, exit status, and shared query values in both modes. [Host modules](docs/standalone-host-modules.md)
+- [x] Check standalone callable entry writes using known caller arguments and finite computed selectors, including directly consumed tasks. Preserve fixed record field names across aliases and report definite missing destinations. [Caller-dependent field checks](docs/standalone-caller-shapes.md)
+- [x] Release temporary observations when synchronous calls finish inside a standalone generator. Preserve escaping returns, typed payloads, and ownership across nested pulls. [Ownership checks](docs/standalone-ownership.md)
+- [x] Share native path, recursive filesystem, JSON, and exclusive text operations across standalone synchronous, deferred, and background APIs. [Standalone filesystem](docs/standalone-filesystem.md)
+- [x] Check caller-dependent writes in provable branches and through known task consumption via helper returns, parameters, and callable aliases. [Caller-dependent field checks](docs/standalone-caller-shapes.md)
+- [x] Match partially inferred generator examples by combining static alternatives with the evaluated shapes of unknown fields and items. [Generator examples](docs/standalone-shape-flow.md#generator-examples)
+- [x] Release temporary ownership observations during non-suspending producer expressions while preserving retained results, shared local storage, and exceptions. [Ownership checks](docs/standalone-ownership.md)
+- [x] Port standalone temporary paths and UUID helpers. Request the pinned Cargo dependency when a program references a helper that needs it. [Temporary paths](docs/filesystem-temp.md) · [UUIDs](docs/uuid.md)
+- [x] Share URL parsing, formatting, path joining, and raw query operations between the Node.js and standalone compilers. [URL helpers](docs/url.md)
+- [x] Honor standalone diagnostic filenames and direct Rust crate and artifact-version overrides in the public compiler APIs. Keep source resolution tied to real paths. [Standalone compiler options](docs/standalone-project-options.md)
+- [x] Keep separate ownership edges for overlapping suspended evaluations and release them on completion or cancellation. Track local binding lifetimes, including shared slots, assignment operands, and destructuring inputs. [Ownership checks](docs/standalone-ownership.md)
+- [x] Check guaranteed task consumption in fresh batches, immutable task snapshots, and deferred cleanup callbacks. [Caller-dependent field checks](docs/standalone-caller-shapes.md)
+- [x] Share dependency-free Dotenv and INI parsing and formatting between both compilers. [Dotenv](docs/dotenv.md) · [INI](docs/ini.md)
+- [x] Track caller-dependent field contents across fixed record and class aliases. Resolve known writes, bound callbacks, and pending tasks in evaluation order. [Mutable field analysis](docs/standalone-field-flow.md)
+- [x] Keep one-shot task evidence when dispatching through fields and aliases. Check singleton selections and ordered batches through known successful inputs. [Caller-dependent field checks](docs/standalone-caller-shapes.md)
+- [x] Port standalone configuration loading and key operations. Share format detection and register TOML only when referenced by the program. [Configuration loading](docs/config.md)
+- [x] Share CSV parsing, glob matching, and URL-encoded form handling with the standalone compiler. [CSV](docs/csv.md) · [Globs](docs/glob.md) · [Forms](docs/form.md)
+- [x] Run assertions and synchronous and asynchronous test cases through the standalone compiler. [Assertions](docs/assertions.md) · [Test runner](docs/native-test-runner.md)
+- [x] Share YAML and XML data parsing and formatting, preserving JSON trees and selecting the XML parser crate when needed. [YAML](docs/yaml.md) · [XML data](docs/xml.md)
+- [x] Own compiled regex and validation schema handles in standalone programs. Preserve identity, regex replacements, and ordered validation results. [Native values](docs/standalone-native-data.md)
+- [x] Share MIME lookup, charset parsing, and Cookie and Set-Cookie text codecs with the standalone compiler. [MIME](docs/mime.md) · [Cookie headers](docs/cookie.md)
+- [x] Lower standalone JSX elements and components. Escape XML values and preserve child order. [Standalone JSX](docs/standalone-jsx.md)
+- [x] Build standalone windowed applications with packaged assets, native input, clipboard, and dialogs. Verify window listeners and frame callbacks, clipboard reads, and dialog option handling. [Standalone desktop applications](docs/standalone-desktop.md)
+- [x] Integrate WebView, audio, and video into standalone applications. [Standalone desktop APIs](docs/standalone-desktop.md)
+- [x] Share standalone color parsing and blending and rectangle layout, intersection, and grids with the Node.js compiler. [Colors](docs/color.md) · [Layout](docs/layout.md)
+- [x] Port CLI argument parsing, the monotonic clock, and scheduled sleep to the standalone library. [CLI](docs/cli.md) · [Time](docs/time.md)
+- [x] Run standalone TCP bind, connect, accept, and byte exchange. Check timeout options, peer addresses, EOF, and closing through handle aliases. [TCP](docs/tcp.md)
+- [x] Run standalone TCP connection controls, cancellable byte I/O, and explicit and scheduled listener callbacks. [Standalone network APIs](docs/standalone-network.md)
+- [x] Port standalone HTTP and HTTPS clients and servers, routes, static files, cookies, and cooperative response streaming. Verify TLS trust, async producers, and subprocess stream bodies. [Standalone network APIs](docs/standalone-network.md)
+- [x] Port standalone file and subprocess streams, bounded reads, incremental iteration and hashing, cancellable transfers, and batched piping. [Standalone host I/O](docs/standalone-host-io.md)
+- [x] Port standalone subprocess launch and capture, live readers, timeout and cancellation, and bounded pipelines. [Standalone host I/O](docs/standalone-host-io.md)
+- [x] Run standalone timer callbacks during local task and native worker waits. Preserve argument snapshots, cancellation, and callback outcomes. [Standalone timers](docs/standalone-host-io.md#timers)
+- [x] Share HTML and Markdown rendering, terminal codes, and logging with the standalone compiler. [Utilities](docs/standalone-utilities.md)
+- [x] Preserve map and set identity, ordered snapshots, and set algebra. Check collection storage and event subscriptions for owner cycles. [Utilities](docs/standalone-utilities.md)
+- [x] Share compression, tar entries, and directory packing and extraction. Check extraction rollback and select Cargo dependencies by operation. [Archives](docs/archive.md)
+- [x] Port filesystem watchers and JSON key/value stores with ordered changes and deferred store operations. [Utilities](docs/standalone-utilities.md)
+- [x] Port UTC timestamps, calendar dates and periods, and time-zone clock offsets. [Dates](docs/date.md)
+- [x] Port file, text, and byte digests, incremental hash handles, HMAC, HKDF-SHA256, and random bytes. [Hashing](docs/hash.md)
+- [x] Port standalone PEM containers, trust-anchor lookup, and X.509 metadata. Emit parser and digest dependencies for the operations that use them. [Utilities](docs/standalone-utilities.md)
+- [x] Suspend standalone functions, closures, and methods through sync and async generator cursors. Support delegation, sent values, typed cleanup, and cycle-checked storage. [Standalone generators](docs/standalone-generators.md)
+- [x] Lower labeled transfers, single-statement control bodies, ordered key snapshots, and async iterator loops. [Standalone loops](docs/standalone-loops.md)
+- [x] Run standalone iterator helpers and import owned Rust ranges with lazy per-item conversion. [Standalone iterator helpers](docs/standalone-iterators.md)
+- [x] Export standalone dictionaries and tagged unions with copied inputs, nested layouts, and whole-result release. [Dictionaries](docs/standalone-abi-dictionaries.md) · [Tagged unions](docs/standalone-abi-unions.md)
+- [x] Run named standalone functions on native threads and await worker tasks with the local scheduler. Copy transferable data, propagate exceptions, and validate module and Rust dependencies before emission. [Standalone workers](docs/standalone-workers.md)
+- [x] Share standalone worker channels, snapshot queued messages, and run and join named worker batches. [Standalone channels and work queues](docs/standalone-worker-queues.md)
+- [x] Generate standalone C layouts for sequences and resizable arrays, including nested records, nullable entries, and byte buffers. Preserve Rust ownership through fallible output conversion and release complete native results. [Standalone sequence ABI](docs/standalone-abi-sequences.md)
+- [x] Build a Windows consumer from the packed source library. Use it to build a second compiler and run a Rust-linked sample. [Native desktop verification](docs/native-desktop-verification.md)
+- [x] Run the packed compiler in Linux. Use native Cargo there to build a second compiler and execute its Rust-linked sample. [Native desktop verification](docs/native-desktop-verification.md)
+- [x] Compile and run a separate Jayess application that imports the public compiler library APIs.
+- [x] Verify deterministic Rust generation without Node.js or Cargo, and build a sample through the library using the executable path reported by Cargo.
+- [x] Install the npm tarball in a separate Windows project and run a consumer that builds a sample without Node.js on `PATH`. Check the generated consumer and sample Rust for `x86_64-unknown-linux-gnu`.
+
+### Earlier implementation work
+
+- [x] Create the JavaScript ESM package entry and source diagnostics with locations.
+- [x] Parse an entry function with a numeric return expression and emit Rust with source-generation tests.
+- [x] Emit a Cargo project and native entry wrapper for a Jayess `main()`. Verify a minimal executable builds and runs.
+- [x] Implement explicit `compileFile()` with executable path reporting and tests for Cargo failures.
+- [x] Show Rust installation guidance when native builds or dev mode lack a usable toolchain.
+- [x] Implement initialized numeric `var` and `const`, assignment, nested blocks, and lexical binding resolution.
+- [x] Implement top-level function declarations, numeric parameters, direct calls, and checked returns.
+- [x] Implement booleans, null, exact-type equality, numeric comparisons, conditionals, short-circuit operators, and while loops.
+- [x] Resolve relative modules and npm packages containing function imports and exports, with cycle diagnostics and reachable-function emission.
+- [x] Resolve [npm export patterns and fallback sources](docs/npm-package-exports.md) with deterministic precedence and distinct package, entry, artifact, and syntax diagnostics.
+- [x] Lower returned strings, escaping closures, and references stored in fixed-shape objects. Verify capture mutation and identity across scope exits.
+- [x] Add explicit numeric Rust crate imports and shared-library exports. Build and invoke the resulting native artifacts in tests.
+- [x] Discover Rust crate declarations from `jayess.json` for transpile-only and native builds.
+- [x] Read existing Cargo manifests and infer direct numeric Rust signatures without a Jayess manifest.
+- [x] Resolve [Rust dependencies from installed Jayess npm packages](docs/npm-native-packages.md) and diagnose conflicting Cargo sources.
+- [x] Resolve missing registry crate sources during explicit compilation while keeping transpile-only generation Cargo-free.
+- [x] Resolve unlocked registry version ranges with Cargo during native compilation and pin the selected source in generated projects.
+- [x] Implement top-level bindings, live value imports, ordered module initialization, side-effect imports, and initializer reachability.
+- [x] Support [top-level `await`](docs/module-await.md) with dependency-first initialization, awaited cleanup, and failure propagation.
+- [x] Implement fixed-shape arrays, existing-field mutation through aliases, and ownership checks for aggregate writes.
+- [x] Support [fixed array and object literal spread](docs/aggregate-spread.md) with ordered evaluation and shallow copying.
+- [x] Preserve [field presence during object spread](docs/aggregate-spread.md), including computed keys and object rest.
+- [x] Support [object property shorthand](docs/aggregates.md) with lexical binding resolution and spread.
+- [x] Support [computed object literal keys](docs/computed-object-keys.md) with finite string choices and field-presence tracking.
+- [x] Support [fixed-array call spread](docs/call-spread.md), including optional calls.
+- [x] Support [backtick template literals](docs/template-literals.md) with ordered scalar interpolation.
+- [x] Port [numeric exponentiation](docs/exponentiation.md) with right-associative parsing and shared numeric lowering.
+- [x] Implement nested array and object declaration patterns, including aliases, elisions, and missing-value handling.
+- [x] Specialize direct functions for inferred argument types and support omitted arguments, null defaults, rest parameters, and parameter patterns.
+- [x] Support null defaults, final rest bindings, and assignments to existing identifiers in destructuring patterns.
+- [x] Implement nullable values and lazy nullish coalescing for dynamic reads, defaults, and terminal EOF.
+- [x] Implement dynamic reads for homogeneous arrays and objects, and computed object keys in declaration and assignment patterns.
+- [x] Port `jayess:console` for stdout, stderr, prompts, line input, and full stdin reads. Verify the manual executables display their results.
+- [x] Implement mixed types for conditional expressions, function returns, heterogeneous dynamic reads, and assignments within an inferred mixed type.
+- [x] Implement computed writes to existing slots and member targets in destructuring assignments.
+- [x] Implement arrow functions, mixed callable returns, named function values, and callback passing with signature and identity checks.
+- [x] Implement optional property, index, and callable access with lazy evaluation, and null results for bare returns and implicit completion.
+- [x] Read [fields and indices across fixed aggregate alternatives](docs/aggregates.md), including optional access and lazy computed keys.
+- [x] Implement scoped classic `for` loops, destructured loop initializers, `do...while`, and exact-kind `switch` with non-fallthrough cases.
+- [x] Infer recursive nonnumeric results from an earlier base case and specialize named callbacks in typed positions.
+- [x] Infer direct self-recursive return types from non-recursive paths regardless of source order.
+- [x] Infer self-recursive returns inside nested conditional expressions and preserve nullable results.
+- [x] Widen mutable local scalar storage from syntax-known assignments across blocks and captures.
+- [x] Propagate scalar assignment types through local aliases to a fixed point, including captured writes.
+- [x] Widen mutable locals using declared scalar return types of imported functions.
+- [x] Widen mutable locals from inferred scalar returns of simple Jayess functions, including imported functions and transitive calls.
+- [x] Infer scalar call results through immutable locals, nested lexical scopes, and scalar parameter defaults.
+- [x] Infer scalar call results through mutable callee locals using the same storage widening rules as direct analysis.
+- [x] Follow loop and switch control flow when inferring scalar call results for local widening.
+- [x] Infer scalar call results through protected blocks, catch bindings, and overriding returns from cleanup.
+- [x] Infer scalar call results from iteration bindings when iterable shapes are known.
+- [x] Infer scalar call results through destructured declarations and parameters with known input shapes.
+- [x] Infer scalar call results through fixed-shape member reads, computed indices and keys, and optional member access.
+- [x] Infer dynamic container and snapshot shapes through typed built-in result rules.
+- [x] Widen locals from scalar results of first-class callables with inferable signatures.
+- [x] Narrow stable nullable local bindings inside branches guarded by equality checks against null.
+- [x] Preserve null refinements after a branch exits early and clear them at possible writes.
+- [x] Track nullability after direct assignments and preserve facts shared by every surviving if branch.
+- [x] Narrow nullable locals through short-circuit guards and propagate facts common to their evaluation paths.
+- [x] Narrow nullable locals in pre-tested loops and after exits that must pass through the condition.
+- [x] Merge null facts across condition exits and explicit breaks, accounting for protected transfers.
+- [x] Narrow mixed local bindings through resolved type predicates, starting with `bytes.isBytes`.
+- [x] Add `array.isArray` and narrow fixed or resizable arrays through its guard.
+- [x] Narrow through numeric predicates whose results depend on the value as well as its type.
+- [x] Extend [flow-sensitive types to fixed aggregate writes](docs/aggregate-write-refinements.md).
+- [x] Narrow [fixed aggregate slots after definite writes](docs/aggregate-write-refinements.md) in straight-line code, with conservative alias and call invalidation.
+- [x] Preserve [aggregate write facts](docs/aggregate-write-refinements.md) across nested blocks and agreeing branches that reach the next statement.
+- [x] Preserve [aggregate write facts at loop exits](docs/aggregate-write-refinements.md#loop-exits) when breaking and post-test paths agree.
+- [x] Preserve [aggregate write facts at loop headers](docs/aggregate-write-refinements.md#loop-exits) when the loop cannot invalidate them.
+- [x] Infer [recursive scalar results](docs/recursive-returns.md) from later return paths for non-tail calls and mutually recursive functions with stable results.
+- [x] Infer [fixed aggregate results](docs/recursive-returns.md) from later base returns and propagate evidence across direct calls in a recursive group.
+- [x] Infer [recursive result shapes by rechecking unresolved calls](docs/recursive-result-replay.md).
+- [x] Widen [mutable scalar bindings](docs/recursive-local-writes.md) from provisional recursive results through field reads, destructured assignments, and forwarding helpers.
+- [x] Infer [recursive results through direct Jayess helpers](docs/recursive-helper-evidence.md) when known arguments and helper return paths establish a shape.
+- [x] Use [helper null guards in recursive return inference](docs/recursive-guard-evidence.md) to retain guarded field types and fallback types.
+- [x] Apply [null guards to conditional expression arms](docs/recursive-guard-evidence.md), including direct returns.
+- [x] Preserve [known aggregate fields during recursive return inference](docs/recursive-aggregate-evidence.md) when another field has an unresolved type.
+- [x] Retain [known nested pattern bindings during recursive return inference](docs/recursive-pattern-evidence.md) while deferring unresolved projections.
+- [x] Preserve [recursive return evidence across computed keys and defaults](docs/recursive-pattern-keys.md), with conservative object rest shapes and final pattern checks.
+- [x] Combine [complementary recursive return evidence](docs/recursive-complementary-evidence.md) across matching fixed aggregate layouts, including nested fields.
+- [x] Retain [nullable recursive return evidence](docs/recursive-nullable-evidence.md) alongside complete alternatives while filling compatible record layouts.
+- [x] Infer [nested conditional return fields](docs/recursive-conditional-evidence.md) from complementary evidence while a recursive call is unresolved.
+- [x] Use [namespace value exports as type evidence](docs/recursive-namespace-evidence.md) for recursive results, callable defaults, and local assignments while preserving live reads and shadowing.
+- [x] Infer [stable recursive record fields](docs/recursive-returns.md) that require several inference passes.
+- [x] Propagate [scalar alternatives across recursive fields](docs/recursive-scalar-widening.md) until their fixed layout stabilizes, while bounding other changes.
+- [x] Infer [conditional base cases inside recursive aggregate fields](docs/recursive-returns.md).
+- [x] Infer [recursive async results](docs/recursive-returns.md) from task bodies and awaited calls.
+- [x] Infer [recursive results from a known short-circuit operand](docs/recursive-returns.md).
+- [x] Infer [recursive record fields from a known nullable coalescing operand](docs/recursive-returns.md).
+- [x] Infer [recursive result fields from a known coalescing fallback](docs/recursive-coalesce-fallback.md) while the left operand is unresolved.
+- [x] Infer [recursive result fields from known callable results](docs/recursive-callable-evidence.md) while argument types are unresolved.
+- [x] Infer [recursive results through local aggregate-returning callables](docs/recursive-local-callables.md) and accept compatible partial fixed argument evidence during replay.
+- [x] Infer [recursive results through imported callable values](docs/recursive-imported-callables.md) while preserving live bindings and shadowing.
+- [x] Infer [recursive aggregate results containing named callables](docs/recursive-returns.md) with known signatures.
+- [x] Infer [stable derived recursive results](docs/recursive-returns.md) by replaying returns from independent evidence, including nullable records and mixed scalar returns.
+- [x] Infer [recursive container and native handle results](docs/recursive-returns.md) from known field, element, and payload shapes.
+- [x] Infer [standalone callable parameter types](docs/callable-parameter-uses.md) from direct typed calls and numeric operators.
+- [x] Implement checked dynamic writes to heterogeneous slots, preserving slot types and rejecting unsafe closure writes.
+- [x] Implement object rest with dynamically selected keys, preserving key presence, alias behavior, and single evaluation.
+- [x] Support shared resizable scalar arrays with push, pop, resize, and snapshot iteration.
+- [x] Add [exact-equality array searches](docs/array-search.md) for fixed arrays, resizable arrays, and immutable sequences.
+- [x] Add [slicing, concatenation, and reversal](docs/array-copies.md) with typed immutable results and shallow copies.
+- [x] Add [callback-based array traversal](docs/array-callbacks.md) with typed arguments, snapshot iteration, and short-circuit results.
+- [x] Add [array joining and stable sorting](docs/array-ordering.md) with scalar formatting and typed comparators.
+- [x] Support insertion and removal of scalar object fields with shared aliases and snapshot key iteration.
+- [x] Add [ordered object enumeration](docs/object-enumeration.md) with present-field snapshots and shared value identity.
+- [x] Add [object construction from entries and field assignment](docs/object-updates.md) with storage checks and alias-safe snapshots.
+- [x] Retain fixed-shape aggregate values in resizable arrays and mutable objects using recursive acyclic type checks.
+- [x] Support nested dynamic containers whose value types descend through an acyclic type structure.
+- [x] Store named callbacks and closures with scalar captures in mutable containers.
+- [x] Store callbacks that capture fixed-shape scalar aggregates or other verified callbacks.
+- [x] Allow stored callbacks to retain dynamic containers whose nested types exclude owning edges back to callbacks.
+- [x] Capture verified callbacks through fixed aggregates and immutable snapshots of resizable arrays.
+- [x] Support [cycle-safe live captures of callback containers](docs/live-container-captures.md).
+- [x] Support fixed array and object destructuring in first-class named functions, anonymous functions, and arrows.
+- [x] Support callable defaults, rest bindings, and computed keys when the callback has an expected signature.
+- [x] Infer first-class parameter types from standalone default expressions without an expected signature.
+- [x] Infer first-class defaults from earlier parameters, including destructured bindings and initialized defaults.
+- [x] Infer closure defaults from captured lexical bindings and their fixed fields.
+- [x] Infer callable defaults from declaration-module bindings and calls with inferable results.
+- [x] Infer first-class callable object shapes from finite conditional choices between literal keys.
+- [x] Infer [finite short-circuit keys and fixed-shape destructuring rest](docs/callable-computed-keys.md) without an expected signature.
+- [x] Infer [additional fixed rest fields and positions](docs/callable-computed-keys.md) from object reads and numeric array uses.
+- [x] Infer [fixed signatures for standalone rest parameters](docs/callable-computed-keys.md) from required numeric indices.
+- [x] Allow [first-class callables with numeric rest parameters](docs/variadic-callables.md) to accept different argument counts.
+- [x] Infer [rest element types](docs/variadic-callables.md#rest-element-types) from typed index reads, including nonnumeric payloads and optional positions.
+- [x] Infer rest shapes through finite computed indices and adapt [variadic values to native callback contracts](docs/variadic-native-callbacks.md).
+- [x] Implement `for...of` for fixed arrays and strings and `for...in` for fixed arrays and objects. Verify destructured bindings, evaluation order, and alias writes.
+- [x] Extend `for...of` to lazy Rust iterator handles with shared cursor ownership.
+- [x] Import [qualified Rust iterator traits and thread-safety bounds](docs/rust-iterator-bounds.md) while preserving lazy forward iteration.
+- [x] Import [concrete Rust iterator return types](docs/rust-iterator-bounds.md) through the existing lazy iterator adapter.
+- [x] Infer items from [composed concrete Rust iterator adapters](docs/rust-iterator-bounds.md), including nested zip and enumeration.
+- [x] Infer [Rust function-pointer iterator adapter items](docs/rust-iterator-callbacks.md) through callback signatures and aliases, with lazy mapping and filtering.
+- [x] Import [Rust flattening iterator adapters](docs/rust-flatten-iterators.md) with shared item inference and validation of retained lifetimes.
+- [x] Import [concrete Rust range iterators](docs/rust-range-iterators.md) with lazy numeric and character item conversion.
+- [x] Import [Rust iterators over static path text](docs/rust-path-iterators.md) with lazy UTF-8 validation and preserved cursor identity.
+- [x] Bridge [Rust iterators over static slices and strings](docs/rust-iterator-bounds.md), including copied and cloned item adapters.
+- [x] Bridge [owned Rust collection iterators](docs/rust-iterator-bounds.md), including map entries, keys, and values.
+- [x] Bridge [Rust iterators over static collections](docs/rust-static-collection-iterators.md) with lazy copied items and shared cursor ownership.
+- [x] Extend `for...of` to Jayess generator declarations with direct yields.
+- [x] Support direct `yield*` delegation to generator and iterator handles.
+- [x] Reuse `for...of` iteration for `yield*` delegation to arrays, sequences, and strings.
+- [x] Support anonymous generator expressions and lazy final return evaluation.
+- [x] Preserve lazy generator locals across direct yields and run assignments and calls between suspensions.
+- [x] Allow nested yields inside lazy generator `if`, `else if`, and `else` branches.
+- [x] Support suspension and resumption inside braced generator `while` loops.
+- [x] Support braced generator `do...while` and counted `for` loops with lazy condition and update execution.
+- [x] Support braced generator `for...of` and `for...in` with fresh iteration bindings across suspension.
+- [x] Support standalone lexical blocks with nested yields and block locals.
+- [x] Support direct string throws in suspended generators and propagate them through delegation.
+- [x] Support suspension and resumption inside generator `try/catch` bodies and handlers.
+- [x] Support yielding generator `finally` blocks that replay or replace pending exceptions.
+- [x] Preserve [typed generator exceptions](docs/generator-local-exceptions.md) through local catches, rethrows, and yielding cleanup.
+- [x] Support unlabeled `break` and `continue` inside generator loops, including through yielding cleanup.
+- [x] Support generator returns from nested scopes, including yielding cleanup and overriding a pending throw.
+- [x] Expose single-step iteration with a completion flag for Jayess generators and Rust iterator handles.
+- [x] Support generator locals declared between yields in the same lexical scope.
+- [x] Support [generator switches](docs/generator-yields.md) with lazy arm selection and scoped transfers.
+- [x] Expose [scalar generator completion values](docs/iterator-next.md) without changing yielded items.
+- [x] Preserve [byte-buffer completion values](docs/iterator-next.md) by identity across yielding cleanup.
+- [x] Expose [fixed object and array completion values](docs/iterator-next.md) through shape-checked reads that preserve identity.
+- [x] Expose [mutable container and immutable sequence completion values](docs/iterator-next.md) with recursively checked element types.
+- [x] Preserve [map, set, and parsed JSON completion handles](docs/iterator-next.md) through shape-checked reads.
+- [x] Preserve [callable completion values](docs/iterator-next.md) with safe captures and matching signatures.
+- [x] Preserve [cycle-safe native handles](docs/iterator-next.md) directly and in nested generator completion values.
+- [x] Support [labeled generator blocks](docs/generator-yields.md) with breaks that wait for yielding cleanup.
+- [x] Support [generator statement labels](docs/generator-yields.md) on conditionals and try statements, and allow multiple labels on one target.
+- [x] Support [bare generator yields](docs/generator-yields.md) as null items distinct from exhaustion.
+- [x] Support [direct yield expressions](docs/generator-yield-values.md) in initializers, identifier assignments, and returns.
+- [x] Suspend [generator branch and switch operands](docs/generator-yield-controls.md) before evaluating their resumed control flow.
+- [x] Suspend [generator loop tests](docs/generator-yield-loop-tests.md) in while, do-while, and counted for loops, including post-test transfers through cleanup.
+- [x] Suspend [counted generator loop initializers and updates](docs/generator-yield-loop-headers.md) while preserving loop bindings and transfer order.
+- [x] Support [delegated generator returns](docs/generator-delegated-return.md) with shared completion values and yielding cleanup.
+- [x] Resume [suspending delegated return operands](docs/generator-delegated-return.md#suspending-the-source-expression) before iteration, completion forwarding, and cleanup.
+- [x] Delegate [conditional generator return arms](docs/generator-delegated-return.md#conditional-return-arms) after suspended tests and preserve their completions through cleanup.
+- [x] Resume [delegation inside expressions](docs/generator-delegated-values.md) with default completion values after the selected delegate finishes.
+- [x] Infer [shaped delegated completions](docs/generator-shaped-delegation.md) through direct calls, immutable aliases, and delegated returns while retaining shared identity.
+- [x] Carry [cursor completion types into direct call parameters](docs/generator-cursor-parameters.md) and unreassigned local bindings, with an opaque fallback when recursion changes the evidence.
+- [x] Preserve [native channel and thread handle identity](docs/iterator-next.md) in generator completion values.
+- [x] Preserve [callback-based TCP listener identity and scheduled dispatch](docs/iterator-next.md) in generator completion values.
+- [x] Preserve [HTTP server identity and request dispatch](docs/iterator-next.md) in generator completion values.
+- [x] Preserve [HTTP reply and native window identity](docs/generator-response-window-completion.md) across yielding generator cleanup and subsequent dispatch.
+- [x] Preserve [typed event emitter identity and listeners](docs/iterator-next.md) in generator completion values.
+- [x] Preserve [font handle identity](docs/iterator-next.md) in generator completion values.
+- [x] Retain [cycle-safe iterator handles](docs/generator-iterator-completion.md) as generator completion values while preserving their cursor and checking ownership through chains and mixed expressions.
+- [x] Retain [cycle-safe async tasks](docs/generator-task-completion.md) through generator completion, preserving task identity, one-shot settlement, and typed rejections.
+- [x] Retain [deferred async bodies and task callbacks with safe captures](docs/generator-deferred-completion.md) as generator completion values.
+- [x] Retain [shaped delegation completions through nested generator resumption](docs/generator-nested-completion.md), including suspended branches and multiple earlier yields.
+- [x] Infer [cursor completion shapes through local reassignments and fixed slot aliases](docs/generator-cursor-flow.md), including branches and async delegation.
+- [x] Resume [generator expressions that start with a yield](docs/generator-yield-operands.md), including loop tests and iteration sources.
+- [x] Save [earlier operands across generator yields](docs/generator-saved-operands.md) in eager right operands, template interpolations, and loop tests.
+- [x] Resume [multiple yields within a generator expression](docs/generator-expression-stages.md) in order, including nested yield operands, lazy branches, and loop tests.
+- [x] Suspend [generator destructuring patterns](docs/generator-patterns.md) at computed keys, defaults, and member write targets while preserving pattern order and rest exclusions.
+- [x] Suspend the first evaluated part of [generator literals](docs/generator-yield-literals.md), including spread entries, computed keys, and template interpolations.
+- [x] Suspend [later generator literal entries](docs/generator-literal-entries.md) with shallow spread snapshots and saved computed keys.
+- [x] Suspend [generator scene markup interpolations](docs/generator-scene-markup.md) while preserving evaluation order and component selection.
+- [x] Preserve the receiver of [suspending generator subscripts](docs/generator-saved-operands.md) and read the selected slot on resume.
+- [x] Support [chained property and subscript access](docs/postfix-receivers.md) on expression results, saving the evaluated receiver across a generator yield.
+- [x] Suspend selected [lazy generator expression branches](docs/generator-lazy-operands.md) in short-circuit operands, conditional arms, and optional subscripts.
+- [x] Suspend [generator call arguments](docs/generator-call-arguments.md) while preserving callable selection, evaluation order, spread slots, and callback typing.
+- [x] Support [optional member calls](docs/optional-member-calls.md) in ordinary expressions and generators, including suspended keys and arguments.
+- [x] Suspend [generator assignments](docs/generator-assignment-targets.md) in member subscripts and right-hand values, including in counted loop headers and destructuring right-hand values.
+- [x] Suspend [generator switch case labels](docs/generator-yield-case-labels.md) while preserving the discriminant, lazy matching, and transfers from the selected arm.
+- [x] Evaluate [computed switch case labels](docs/switch-case-expressions.md) lazily in ordinary and suspended generator switches.
+- [x] Resume suspended operands before [yielding, delegating, or throwing from a generator](docs/generator-yield-literals.md).
+- [x] Allow [early generator transfers](docs/generator-yields.md) before the end of a block and exclude unreachable yields from the inferred element type.
+- [x] Support [typed scalar, nullable, and mixed generator completions](docs/iterator-next.md) through an inferred shape example.
+- [x] Deliver [typed inputs to suspended generators](docs/generator-input.md) through direct pulls and delegation, including cancelled async pulls.
+- [x] Route [labeled generator transfers](docs/generator-yields.md) to enclosing loops and switches across yielding cleanup.
+- [x] Support [single-statement generator branches and loops](docs/generator-yields.md), including nested conditionals and empty bodies.
+- [x] Support [named classes with public instance fields, constructors, and direct instance methods](docs/classes.md), preserving instance identity across calls, closures, and yielding arguments.
+- [x] Assemble [partial classes](docs/partial-classes.md) across nested source directories selected by `jayess.dirs` or API options. Verify Rust-only generation and native execution with both compiler paths.
+- [x] Support [instance field initializers that read earlier fields](docs/class-field-initializers.md), preserving evaluation order, module scope, and shared value identity.
+- [x] Call [instance methods during field initialization](docs/class-initializer-methods.md), with inherited dispatch, private access, and checks for pending fields and receiver ownership.
+- [x] Support [public class static fields, methods, and initialization blocks](docs/class-statics.md), including source-ordered initialization and writes across Jayess imports.
+- [x] Support [instance and static generator and async methods](docs/class-method-suspension.md), retaining the selected receiver through iteration and deferred task execution.
+- [x] Support [private instance methods](docs/class-private-methods.md) with lexical class lookup, same-class receiver checks, and receiver retention across yielding arguments.
+- [x] Support [private instance fields](docs/class-private-fields.md) with ordered initialization, lexical reads and writes, public projections, and complete worker copies.
+- [x] Support [private static fields and methods](docs/class-private-statics.md) with lexical receiver checks, ordered initialization, and suspended assignments.
+- [x] Support [public method values](docs/class-method-values.md) with bound instance identity, nullable reads, and callback specialization.
+- [x] Support [computed class names with a fixed string key](docs/class-computed-keys.md), definition-time evaluation, and literal bracket access for public members.
+- [x] Support [static inheritance](docs/class-static-inheritance.md) through earlier declarations and imports, including public reads, calls, and static `super`.
+- [x] Construct [derived instances](docs/class-instance-inheritance.md) on one receiver, with ordered base initialization, private field ownership, and bound instance `super`.
+- [x] Allow [runtime-selected superclass calls](docs/class-super-dispatch.md) in instance and static methods, preserving inherited lookup and keys across suspension.
+- [x] Read [runtime-selected superclass member values](docs/class-super-values.md), including bound methods and live static fields.
+- [x] Select [runtime-computed class member names](docs/class-computed-keys.md) from finite string choices, including inherited field and method access.
+- [x] Support [computed class keys from unrestricted strings](docs/unrestricted-class-keys.md), including definition-time validation, inherited dispatch, and runtime field enumeration.
+- [x] Implement string `throw` messages and `try`/`catch` with returns and rethrows.
+- [x] Allow [catch handlers without an error binding](docs/catch-without-binding.md) in ordinary functions and generators.
+- [x] Run `finally` on normal completion, return, and throw. Preserve pending completion unless cleanup overrides it.
+- [x] Replay loop and switch control transfers across protected blocks after running any intervening cleanup.
+- [x] Preserve [typed non-string values in local catches](docs/local-exceptions.md), including shared identity, rethrows, and cleanup.
+- [x] Propagate [explicit typed task rejections](docs/typed-task-rejections.md) through composition and into local catches or recovery callbacks.
+- [x] Infer [typed rejections from escaping async throws and awaits](docs/async-worker-rejections.md).
+- [x] Infer and propagate [typed throws that escape ordinary functions](docs/typed-function-throws.md).
+- [x] Propagate [typed throws from synchronous array and iterator callbacks](docs/callback-throws.md) to their callers, preserving the original value and iterator position.
+- [x] Infer [escaping typed throws and rejections across recursive call cycles](docs/recursive-throws.md).
+- [x] Port the archived numeric operations and strict number helpers in [jayess:math](docs/math.md) and [jayess:number](docs/number.md).
+- [x] Register the modules in the [standard-library inventory](docs/standard-library-matrix.md).
+- [x] Port [runtime schema validation](docs/validate.md) for JSON-compatible values, including strict configuration schemas and path diagnostics.
+- [x] Port [synchronous event emitters](docs/events.md) with cycle-safe zero-argument listeners and identity-based removal.
+- [x] Forward typed event payloads to Jayess listeners using a fixed payload signature per emitter.
+- [x] Port [CLI argument parsing](docs/cli.md) for explicit string arrays and native process arguments.
+- [x] Port [path globbing](docs/glob.md) and reuse the filesystem walker for sorted relative results.
+- [x] Port [TOML configuration parsing and formatting](docs/toml.md) with native diagnostics.
+- [x] Port [configuration loaders and shallow overlays](docs/config.md) using the existing format parsers.
+- [x] Port [Markdown tokenization and subset HTML rendering](docs/markdown.md).
+- [x] Port [YAML configuration parsing and formatting](docs/yaml.md) for shallow mappings and scalar arrays.
+- [x] Port [XML data parsing and formatting](docs/xml.md) with ordered mixed content and escaped output.
+- [x] Port [stored DEFLATE and gzip](docs/compress.md) with byte buffers and trailer validation.
+- [x] Port [digest primitives and hash helpers](docs/hash.md) for byte buffers, text, files, and streams.
+- [x] Port [HMAC, HKDF-SHA256, and random bytes](docs/crypto.md).
+- [x] Port [incremental hash handles](docs/crypto-hash-handles.md) with reusable snapshots.
+- [x] Port [PEM containers and fingerprints](docs/crypto-pem.md) for certificates, trust-anchor bundles, and private keys.
+- [x] Port [trust-anchor container validation and fingerprint lookup](docs/crypto-trust-anchors.md).
+- [x] Port [X.509 certificate fields and explicit-time validity checks](docs/crypto-x509.md).
+- [x] Port [certificate verification metadata and metadata-only chain summaries](docs/crypto-x509-chain.md).
+- [x] Port [filesystem polling handles](docs/watch.md) with deterministic change events.
+- [x] Port [file-backed JSON key/value storage](docs/kv.md) with staged replacement and task-based operations.
+- [x] Port [in-memory tar creation and extraction and archive file I/O](docs/archive.md).
+- [x] Pack and extract [tar directory trees](docs/archive-directory.md) with filesystem containment checks.
+- [x] Port [scalar sets](docs/collections-set.md) with insertion-order snapshots and set algebra.
+- [x] Port [scalar maps](docs/collections-map.md) with bulk operations and insertion-order snapshots.
+- [x] Port [native worker batches](docs/workqueue.md) with typed jobs and ordered joins.
+- [x] Port [native clipboard text operations](docs/clipboard.md) through an isolated platform adapter.
+- [x] Port [native dialogs](docs/dialog.md) for Windows and macOS with typed options and deferred tasks.
+- [x] Add the [Linux XDG Desktop Portal dialog adapter](docs/dialog.md) and cross-check the generated dialog project for the Linux target.
+- [x] Support [byte-buffer map keys and values](docs/collections-map.md) with identity-based key equality.
+- [x] Extend map keys and values to [dictionaries and snapshots of shared data](docs/collection-data-containers.md).
+- [x] Support [byte-buffer set membership](docs/collections-set.md) with identity-based equality.
+- [x] Support [parsed JSON identities in maps and sets](docs/collections-map.md), including narrowing for values read back from either collection.
+- [x] Support [cancellation tokens and filesystem watchers](docs/collection-handle-identity.md) as map keys, map values, and set members.
+- [x] Preserve [file reader and writer identities](docs/collection-handle-identity.md#file-streams) as map keys, map values, and set members, with direction-specific type guards.
+- [x] Preserve [TCP socket and polling listener identities](docs/collection-handle-identity.md#tcp-handles) as map keys, map values, and set members.
+- [x] Preserve [subprocess handles and output readers](docs/collection-handle-identity.md#subprocess-handles) as map keys, map values, and set members.
+- [x] Preserve [timer token identity](docs/collection-handle-identity.md#timer-tokens) as map keys, map values, and set members.
+- [x] Preserve [scene markup values](docs/collections-markup.md) in maps, sets, and generator completions.
+- [x] Preserve [validation schema identity](docs/collection-handle-identity.md#validation-schemas) as map keys, map values, and set members without adding Cargo dependencies.
+- [x] Preserve [UTC date identity](docs/collection-handle-identity.md#utc-dates) in maps and sets without adding Chrono to collection-only builds.
+- [x] Preserve [regular expression and incremental hash identity](docs/collection-handle-identity.md#regular-expressions-and-incremental-hashes) in maps and sets while keeping native dependencies local to operations.
+- [x] Preserve [key-value store handle identity and directory access](docs/collection-handle-identity.md#key-value-stores) through map and set operations.
+- [x] Preserve [mutable string dictionary and resizable numeric array identity](docs/collections-mutable-values.md) through map and set operations.
+- [x] Preserve [mutable numeric and boolean dictionary identity](docs/collections-mutable-values.md) and narrow retrieved values using typed examples.
+- [x] Preserve [byte-buffer dictionaries and dictionaries with nullable entries](docs/collections-mutable-values.md) in maps and sets.
+- [x] Preserve [immutable string, numeric, and boolean sequence identity](docs/collections-sequences.md) in maps and sets with typed narrowing.
+- [x] Preserve [byte-buffer sequences and sequences with nullable entries](docs/collections-sequences.md) in maps and sets with typed narrowing.
+- [x] Extend set membership to [dictionaries and snapshots of shared data](docs/collection-data-containers.md).
+- [x] Port monotonic time, duration helpers, and awaitable timer sleep. See [time and timers](docs/time.md).
+- [x] Port [operating-system metadata](docs/os.md) through Rust target and environment APIs.
+- [x] Port [plain-text string helpers](docs/string.md), including Unicode character indexing and padding.
+- [x] Port [query-string parsing, serialization, and mutation](docs/querystring.md).
+- [x] Port [system process metadata and deferred exit status](docs/system.md).
+- [x] Port [terminal escape helpers and dimension fallback](docs/terminal.md).
+- [x] Port [text and binary codecs](docs/encoding.md) for Base64, hex, ASCII, UTF-16LE, and URI percent encoding.
+- [x] Support [Unicode UTF-16LE](docs/encoding.md), including surrogate pairs and strict malformed-input checks.
+- [x] Port the [Jayess-native test runner](docs/native-test-runner.md) for synchronous and task-returning callbacks.
+- [x] Port [CSV parsing and serialization](docs/csv.md) with quoted fields and multiline records.
+- [x] Port [sectioned INI parsing and serialization](docs/ini.md) with typed root and section lookup.
+- [x] Port [dotenv parsing and serialization](docs/dotenv.md) for string-valued objects.
+- [x] Port [URL-encoded form helpers](docs/form.md) over the query-string implementation.
+- [x] Port [byte buffer helpers](docs/buffer.md) with shared backing and checked reads and writes.
+- [x] Port [MIME lookup and media type helpers](docs/mime.md).
+- [x] Port [rectangle geometry and grid subdivision](docs/layout.md).
+- [x] Port [color construction, parsing, and blending](docs/color.md).
+- [x] Port [URL parts, path joining, and raw query helpers](docs/url.md).
+- [x] Port [compact JSON serialization and structured logging](docs/json-log.md).
+- [x] Port [pretty JSON serialization](docs/json-pretty.md) through the compact serializer.
+- [x] Port [JSON validation and source diagnostics](docs/json-validation.md).
+- [x] Port [JSON parsing with typed accessors](docs/json-parse.md) and serialization of parsed values.
+- [x] Port [HTML escaping and fragment construction](docs/html.md).
+- [x] Port and verify the [HTML subset sanitizer](docs/html-sanitize.md).
+- [x] Port [UUID v4 generation and shape checking](docs/uuid.md).
+- [x] Port [UTC date values, ISO formatting, and timestamp arithmetic](docs/date.md).
+- [x] Port [Cookie header parsing and Set-Cookie serialization](docs/cookie.md).
+- [x] Add [cookie request and response helpers](docs/cookie.md#using-cookies-in-http-handlers).
+- [x] Port [signed HTTP cookies](docs/http-signed-cookies.md) with HMAC-SHA-256 verification and shared cookie parsing and formatting.
+- [x] Port [iterator consumption, concatenation, and numeric ranges](docs/iter.md).
+- [x] Port [callback-based iterator helpers](docs/iter.md) `map`, `filter`, `forEach`, `reduce`, `some`, `every`, and `find`.
+- [x] Port [regex helpers and regex-backed string replacement](docs/regex.md).
+- [x] Add [callback timeouts and intervals](docs/timer-callbacks.md) with cancellation, completion tasks, and explicit same-thread dispatch.
+- [x] Pass [typed timer callback arguments](docs/timer-callbacks.md) with fixed-array snapshots for timeouts and intervals.
+- [x] Propagate [typed failures from timer callbacks](docs/timer-typed-failures.md) through their completion tasks.
+- [x] Port [`jayess:assert`](docs/assertions.md) with truthiness, exact equality, and catchable failures.
+- [x] Port [lexical path helpers](docs/path.md) with target-native component and separator rules.
+- [x] Port [`jayess:path` parsing and formatting](docs/path.md) with typed path records.
+- [x] Port [`jayess:path` resolution and relative path generation](docs/path.md).
+- [x] Verify file I/O, TCP networking, subprocesses, and async helpers together in an [end-to-end native app](docs/native-app.md).
+- [x] Add [binary file append](docs/filesystem-append-bytes.md) across synchronous, deferred, and background filesystem APIs.
+- [x] Add [filesystem link metadata and target reads](docs/filesystem-links.md) across synchronous, deferred, and background APIs.
+- [x] Resolve [canonical filesystem paths](docs/filesystem-real-path.md) across synchronous, deferred, and background APIs.
+- [x] Port [temporary file and directory creation](docs/filesystem-temp.md) through synchronous, deferred, and background filesystem APIs.
+- [x] Port [JSON file reads and writes](docs/filesystem-json.md) through synchronous, deferred, and background filesystem APIs.
+- [x] Port [plain HTTP client requests and response body helpers](docs/http-client.md).
+- [x] Port [HTTP client request timeouts and cancellation](docs/http-client-controls.md).
+- [x] Port [plain HTTP server dispatch and buffered responses](docs/http-server.md).
+- [x] Add [Express-style HTTP servers](docs/express.md) with route methods, middleware, response helpers, and automatic dispatch. Verify Rust-only output and native loopback behavior with both compilers.
+- [x] Mount [Express routers](docs/express-routing.md) from separate modules and match optional and wildcard path segments.
+- [x] Add [scoped Express middleware](docs/express-middleware.md), handler chains, custom error handling, and JSON and form body parsing.
+- [x] Serve static directories, send files, and redirect with the Express response API.
+- [x] Run concurrent async Express requests with a configurable limit. Verify a multi-module app through both compiler paths.
+- [x] Bound Express async handler execution and graceful shutdown. Stop pending response producers when the transport worker exits. [Express deadlines](docs/express-lifecycle.md)
+- [x] Share typed request-local data across Express middleware, routes, and error handlers. [Native Express middleware](docs/express-native-middleware.md)
+- [x] Stream Express responses and bounded multipart uploads with request-scoped file cleanup. [Express uploads and streams](docs/express-streams.md)
+- [x] Add native Express CORS, request logging, sessions with ID rotation, and per-peer rate limiting. [Native Express middleware](docs/express-native-middleware.md)
+- [x] Add `req.query`, `req.get()`, and fluent Express response status and header setters. [Express-style HTTP servers](docs/express.md)
+- [x] Enforce absolute header and body receive deadlines and cancel pending Express handlers on client disconnect. Verify HTTP, HTTPS, multipart cleanup, and cancellation through both compiler paths. [Express lifecycle](docs/express-lifecycle.md)
+- [x] Port [HTTP server request metadata, queries, and body helpers](docs/http-request-fields.md).
+- [x] Port [buffered HTTP response helpers](docs/http-send.md) for text, bytes, and JSON.
+- [x] Port [HTTP file responses, redirects, and 404 shortcuts](docs/http-response-shortcuts.md).
+- [x] Enable [HTTPS client transport with certificate and hostname verification](docs/https-client.md).
+- [x] Enable [HTTPS server transport with PEM certificates and keys](docs/https-server.md).
+- [x] Port [ordered HTTP routing and path parameters](docs/http-routing.md).
+- [x] Port [sequential HTTP handler composition](docs/http-compose.md).
+- [x] Port [chunked HTTP responses from file streams](docs/http-streaming.md).
+- [x] Port [root-contained HTTP static-directory helpers](docs/http-static.md).
+- [x] Stream in-memory text and byte buffers through the HTTP response reader.
+- [x] Stream asynchronously produced subprocess output through [HTTP responses](docs/http-streaming.md).
+- [x] Pull HTTP body chunks from Jayess async producers and run queued timer callbacks during producer sleeps. See [async producers](docs/http-streaming.md#async-producers).
+- [x] [Dispatch timer callbacks while HTTP requests are pending](docs/http-scheduled-client.md), including same-thread streaming replies and scheduled cancellation.
+- [x] Service [scheduled callbacks while HTTP dispatch awaits a request](docs/http-server-lifecycle.md), including listener closure from a callback.
+- [x] Expose [HTTP listener state and configured reply status](docs/http-server-lifecycle.md) through shared native handles.
+- [x] Run [HTTP request waits and async body producers](docs/http-local-scheduler.md) through the shared scheduler, including sibling cancellation and streamed chunk production.
+- [x] Suspend [HTTP listener acceptance](docs/http-dispatch-local.md) alongside sibling tasks and support deadlines, cancellation, and peer closure.
+- [x] Run [async HTTP handlers](docs/http-async-handler.md) on the dispatch scheduler and seal replies when an accepted dispatch is cancelled.
+- [x] Suspend [HTTP request-body reads and buffered response writes](docs/http-cooperative-transport.md) during native transport, preserving body limits and local task cutoffs.
+- [x] Apply [backpressure to streamed HTTP responses](docs/http-stream-backpressure.md), keeping producer tasks on the local scheduler and stopping pulls on dispatch cancellation or peer disconnect.
+- [x] Port [TCP connections, explicit accepts, byte I/O, and endpoint inspection](docs/tcp.md).
+- [x] Add [cancellable TCP reads and writes](docs/tcp-cancellation.md).
+- [x] Add [TCP connection timeouts and cancellable connection waits](docs/tcp-connect-control.md).
+- [x] Register [TCP listener callbacks](docs/tcp-listener.md) and dispatch accepted sockets explicitly.
+- [x] Schedule [TCP listener callbacks](docs/tcp-listener.md) through the shared timer queue when enabled.
+- [x] Implement [synchronous subprocess execution](docs/subprocess.md) with argument passing and captured output.
+- [x] Feed text or binary subprocess stdin while collecting both output streams.
+- [x] Check subprocess completion with `ok` and propagate stderr with `requireSuccess`.
+- [x] Collect [successful subprocess stdout](docs/subprocess-stdout.md) as text, raw bytes, or JSON in synchronous and task APIs.
+- [x] Run [bounded subprocess pipelines](docs/subprocess-pipeline.md) with raw byte transfer, ordered failures, and direct-child cleanup.
+- [x] Apply [one deadline and shared cancellation](docs/subprocess-pipeline-controls.md) across subprocess pipeline stages.
+- [x] Support direct-child [subprocess timeouts](docs/subprocess.md) and preserve captured output.
+- [x] Port [subprocess handles](docs/subprocess.md) with spawn, single-use join, and explicit termination.
+- [x] Port shared cancellation tokens and use them to stop subprocesses.
+- [x] Transfer shared cancellation tokens through native worker arguments and results, including cancellation of blocking subprocess calls.
+- [x] Port live subprocess stdout and stderr byte streams with synchronous chunk reads.
+- [x] Start subprocesses as typed async tasks with explicit synchronous result collection.
+- [x] Await subprocess tasks and named async functions inside async function declarations.
+- [x] Support [async function expressions and async arrows](docs/async-expressions.md) with lexical captures, deferred execution, and typed await results.
+- [x] Support [async generators](docs/async-generators.md) with lazy pulls, awaitable cleanup, typed completion, delegation, and `for await...of`.
+- [x] Port [ready tasks, recovery, and cleanup](docs/async-composition.md) to `jayess:async`, including task detection and typed callback settlement.
+- [x] Add [async sleep and delay](docs/async-timing.md) to `jayess:async` using the existing timer queue, with runtime emission for reachable timed tasks.
+- [x] Add [task-based cancellation waits and cancellable sleep](docs/async-cancellation.md) using the timer queue and native worker wakeups.
+- [x] Port [async retry](docs/async-composition.md) for callbacks returning values or tasks, preserving the final exception when attempts are exhausted.
+- [x] Port [`all` and `allSettled`](docs/async-batch.md) for ordered collection of typed task results and rejection records.
+- [x] Add task-returning file and subprocess stream reads, file writes, and stream piping. See [stream tasks](docs/async-streams.md).
+- [x] Run explicitly spawned [Jayess async bodies](docs/async-spawn.md) concurrently on native workers.
+- [x] Dispatch scheduled callbacks while [waiting for native async workers, background filesystem tasks, and spawned pipelines](docs/async-worker-timers.md), waking when the worker completes.
+- [x] Settle [`async.race`](docs/async-race.md) from the first completed native worker, with timer dispatch and one-shot input consumption.
+- [x] Apply [deadlines and shared cancellation tokens](docs/async-worker-controls.md) to native worker tasks, preserving the earliest outcome and releasing wake subscriptions on settlement.
+- [x] Select outcomes from [ready tasks and scheduled delays](docs/async-scheduled-tasks.md) alongside native workers in races, timeouts, and cancellation controls.
+- [x] Select the [first successful task](docs/async-any.md) and preserve ordered rejection reasons when every input fails.
+- [x] Select [local async tasks](docs/async-local-selection.md) in races and first-success waits, with atomic handle consumption and release of pending local bodies.
+- [x] Apply [deadlines and cancellation to local async tasks](docs/async-local-controls.md) without blocking peer tasks in the scheduler.
+- [x] Drive [concurrent Jayess async bodies and due timer callbacks](docs/async-local-scheduler.md) on a shared scheduler, including cancellation events and awaited cleanup.
+- [x] Share the [timer deadline queue](docs/timer-callbacks.md) with awaited sleeps and the native window loop.
+- [x] Run [async timer callbacks](docs/timer-callbacks.md) to completion, keeping awaited results and propagating callback errors.
+- [x] Suspend [timer completion waits](docs/timer-local-wait.md) at pending deadlines and wake them on completion or cancellation.
+- [x] Run [async timer callbacks cooperatively](docs/async-timer-cooperation.md), preserving peer progress, interval ordering, cancellation, and per-timer results.
+- [x] Port [`jayess:process`](docs/process.md) arguments, working directory, environment inspection, and explicit exit.
+- [x] Port synchronous UTF-8 reads, writes, appends, and existence checks in [jayess:fs](docs/filesystem-text.md).
+- [x] Create directory trees, list sorted entries, rename paths, and remove files with synchronous [filesystem operations](docs/filesystem-directory.md).
+- [x] Port synchronous [filesystem metadata and single-file copying](docs/filesystem-metadata.md).
+- [x] Port deterministic recursive directory walking with `walkSync` and typed entry records.
+- [x] Port synchronous [binary file reads and writes](docs/filesystem-binary.md) with a distinct byte handle.
+- [x] Port [byte fill, slicing, concatenation, ordering, and prefix and suffix checks](docs/byte-operations.md).
+- [x] Port [byte array conversions and `isBytes`](docs/byte-operations.md).
+- [x] Port [`secureEquals`](docs/byte-operations.md) using a Cargo dependency for constant-time content comparisons.
+- [x] Port synchronous recursive filesystem copying and removal with explicit paths and entry counts.
+- [x] Port task-returning variants of the supported filesystem APIs with deferred execution and ordinary await diagnostics.
+- [x] Schedule [background filesystem tasks](docs/background-filesystem.md) independently of the consuming thread.
+- [x] Port synchronous file stream opening, binary chunk reads and writes, and explicit close.
+- [x] Pipe binary chunks synchronously from file and subprocess readers to file writers.
+- [x] Read [complete and bounded stream contents](docs/stream-collection.md) as bytes or UTF-8 text in synchronous and task APIs.
+- [x] Provide [UTF-8 text writes, line writes, and piping](docs/stream-text.md) in synchronous and task APIs, with validation across chunk boundaries.
+- [x] Iterate [bounded stream chunks and chunk read tasks](docs/stream-chunks.md) with shared cursors and EOF handling.
+- [x] Copy chunks through [tee and ordered batch pipes](docs/stream-pipe-batch.md) with synchronous calls and task variants that retain the selected handles.
+- [x] Cancel [stream piping](docs/stream-cancellation.md) at file chunk boundaries and during subprocess waits, with reusable handles and cursors.
+- [x] Read [bounded UTF-8 prefixes and complete lines](docs/stream-read-text.md) from files and subprocess output in synchronous and task APIs.
+- [x] [Copy files in bounded memory](docs/stream-copy.md) with automatic handle cleanup and exclusive destination creation.
+- [x] Spawn and join native numeric workers with explicit thread handles and checked worker call graphs.
+- [x] Transfer scalar and fixed aggregate worker values by copy, including nullable and mixed results.
+- [x] Share typed FIFO channels across native workers with nonblocking receives and close semantics.
+- [x] Support blocking channel receives that wake on sends and when the channel closes.
+- [x] Support timed channel receives with a checked duration and a zero-timeout poll.
+- [x] Copy byte buffers and immutable sequences across worker and typed channel boundaries.
+- [x] Return worker panic diagnostics to the caller through checked joins.
+- [x] Report Jayess string exceptions from workers through checked joins.
+- [x] Rethrow Jayess string exceptions from workers through ordinary joins.
+- [x] Transfer [typed task rejections from async workers](docs/async-worker-rejections.md).
+- [x] Propagate [typed thrown values through synchronous thread joins](docs/thread-typed-throws.md).
+- [x] Import direct Rust boolean, string, and unit signatures with explicit argument and return conversions.
+- [x] Convert Rust `Option<T>` scalar arguments and results to Jayess nullable values.
+- [x] Import Rust byte vectors and slices with explicit ownership, including optional byte buffers.
+- [x] Convert Rust `Result<T, String>` and string-slice errors into Jayess values and catchable exceptions.
+- [x] Convert Rust tuple returns to fixed Jayess arrays, including nested, nullable, and fallible tuples.
+- [x] Import Rust tuple parameters from fixed Jayess arrays, preserving borrows through the call.
+- [x] Convert optional Rust tuple parameters, preserving nested field presence and borrows.
+- [x] Export booleans and null through the shared-library ABI as `uint8_t` and `void`.
+- [x] Declare boolean shared-library parameters explicitly while preserving numeric defaults.
+- [x] Export nullable number and boolean results through C-compatible presence-tagged structs.
+- [x] Accept nullable number and boolean parameters through the same C-compatible structs.
+- [x] Export fixed scalar arrays as C-compatible structs with positional fields.
+- [x] Export nested fixed arrays and records using nested C-compatible structs.
+- [x] Accept declared fixed-array and record parameter shapes through C-compatible structs.
+- [x] Pass nullable fixed arrays and records across the shared-library ABI in both directions.
+- [x] Emit a C and C++ header from the same ABI layouts as the Rust shared-library wrappers.
+- [x] Import Rust number and boolean vectors and slices as immutable Jayess sequences.
+- [x] Accept matching fixed and resizable Jayess arrays directly as Rust number and boolean vector or slice arguments.
+- [x] Bridge Rust string vectors and slices with UTF-8 copies and call-scoped storage.
+- [x] Import Rust vectors and slices of borrowed strings, including optional inputs and static returns.
+- [x] Import fixed-size Rust scalar arrays as fixed Jayess arrays, including inside tuples and optional and fallible calls.
+- [x] Import shared references to fixed-size Rust scalar arrays, including nullable arguments and borrowed returns.
+- [x] Import nested fixed-size Rust arrays by value or through a shared reference to the outer array.
+- [x] Import [fixed Rust arrays with tuple and optional elements](docs/rust-fixed-array-elements.md) with bounded layout expansion.
+- [x] Normalize [Rust integer literals used for fixed lengths](docs/rust-fixed-array-elements.md) in arrays and concrete array iterators.
+- [x] Resolve [bounded literal arithmetic in fixed Rust array lengths](docs/rust-fixed-array-elements.md) during transpilation.
+- [x] Resolve [crate-root Rust length constants](docs/rust-fixed-array-elements.md) for fixed array signatures without invoking Cargo.
+- [x] Resolve [crate-root Rust type aliases](docs/rust-type-aliases.md) in supported argument and result shapes.
+- [x] Substitute [lifetime arguments in Rust type aliases](docs/rust-type-aliases.md) while preserving static borrows.
+- [x] Substitute [type arguments in Rust type aliases](docs/rust-type-aliases.md), including nested applications and mixed lifetime and type parameters.
+- [x] Substitute [usize const arguments in Rust type aliases](docs/rust-type-aliases.md), including fixed lengths from crate-root constants.
+- [x] Evaluate [braced usize const arguments](docs/rust-type-aliases.md) in Rust aliases and fixed-array lengths using bounded arithmetic.
+- [x] Resolve [generic crate-root Rust type aliases](docs/rust-type-aliases.md) from re-exported signatures while preserving the scope of supplied arguments.
+- [x] Resolve [Rust aliases and length constants across declared module paths](docs/rust-type-aliases.md) with `self::`, `super::`, and `crate::`.
+- [x] Resolve [named Rust type and length-constant imports](docs/rust-type-aliases.md), including grouped imports and rename chains.
+- [x] Resolve [renamed Rust modules in signatures](docs/rust-type-aliases.md) for type aliases and length constants.
+- [x] Resolve [default type and usize arguments on Rust aliases](docs/rust-alias-defaults.md) in their declaring scope.
+- [x] Resolve [Rust standard-library type and module imports](docs/rust-standard-imports.md) before checking the imported signature ABI.
+- [x] Resolve [qualified Rust prelude types](docs/rust-prelude-paths.md) inside supported aliases and nested signatures.
+- [x] Discover [Rust function re-exports at the crate root](docs/rust-function-reexports.md), including grouped renames and alias chains.
+- [x] Discover [Rust function re-exports from inline modules](docs/rust-function-reexports.md) with module-scoped signature resolution.
+- [x] Discover [Rust function re-exports from module files](docs/rust-function-reexports.md) in transpile-only and native builds.
+- [x] Discover explicit function exports in [nested Rust use trees](docs/rust-function-reexports.md).
+- [x] Follow [explicit Rust module paths](docs/rust-function-reexports.md) within the library source directory when discovering re-exports.
+- [x] Resolve [Rust re-export chains across modules](docs/rust-function-reexports.md) using each declaration's `self`, `crate`, and `super` scope.
+- [x] Resolve [Rust function re-exports through module aliases](docs/rust-function-reexports.md), including private intermediate imports.
+- [x] Discover [Rust public glob re-exports](docs/rust-function-reexports.md), preserving explicit-name precedence and filtering ambiguous functions.
+- [x] Bridge owned and borrowed fixed-size Rust byte arrays with runtime length checks.
+- [x] Bridge Rust vectors and slices of optional numbers, booleans, and strings with nullable Jayess elements.
+- [x] Import Rust `Box<T>` around supported sized values, including optional aggregates and borrowed contents.
+- [x] Import Rust boxed text, byte slices, and supported scalar slices.
+- [x] Import exact 8-, 16-, and 32-bit Rust integer scalars with range checks, including tuple and fixed-array fields.
+- [x] Import Rust 64-bit and pointer-sized integer scalars with checked safe-integer conversion in both directions.
+- [x] Import Rust `i128` and `u128` with signedness-preserving safe-integer checks.
+- [x] Import Rust integer vectors, borrowed slices, and boxed slices with checked conversion of each element.
+- [x] Import Rust `f32` scalars and sequence elements with Rust rounding on input and widening on return.
+- [x] Bridge Rust `char` values and sequence elements to Jayess strings with Unicode scalar validation.
+- [x] Import nested Rust results, standard I/O errors, boxed text, and boxed standard error trait objects.
+- [x] Import [borrowed and qualified Rust results](docs/rust-borrowed-results.md), copying success values and preserving catchable errors.
+- [x] Import [standard Rust parse, conversion, and formatting errors](docs/rust-borrowed-results.md) and recognize boxed error bounds in any order.
+- [x] Import [shared and borrowed Rust errors](docs/rust-shared-errors.md), including standard path and native string errors.
+- [x] Bridge shared Rust references to owned strings and supported vectors using call-scoped storage.
+- [x] Bridge shared Rust tuple references with recursive conversion of borrowed fields.
+- [x] Bridge shared Rust references to numeric, boolean, and character scalars with the ordinary scalar checks.
+- [x] Import mutable Rust byte slice and vector parameters with checked borrow conflicts and visible in-place updates.
+- [x] Import mutable fixed-size byte array parameters and copy returned mutable Rust byte references.
+- [x] Import [Rust functions with const array lengths](docs/rust-const-functions.md), inferring `usize` dimensions from fixed Jayess arguments before native compilation.
+- [x] Extend Rust interop to [additional aggregates and generic types](docs/native-interop.md), and support richer [shared-library parameters and returns](docs/native-export-integers.md).
+- [x] Bind [destructured, defaulted, and rest parameters](docs/native-export-parameters.md) through explicit fixed shared-library signatures.
+- [x] Import [Rust `Poll<T>` states](docs/rust-poll.md) through owned and shared signatures, preserving ready nullable payloads and sequence entries.
+- [x] Bridge [Rust `ControlFlow` and `Bound` variants](docs/rust-payload-enums.md) with checked named fields, borrowed payloads, and owned sequence entries.
+- [x] Accept [Rust `Result` parameters](docs/rust-result-parameters.md) with checked variant records, call-scoped shared borrows, and owned sequence entries.
+- [x] Project [fallible Rust collection returns](docs/rust-fallible-collections.md) through the regular return conversion, including borrowed fields in map values.
+- [x] Bridge [fallible entries in fixed Rust arrays](docs/rust-fallible-collections.md) with bounded expansion and direction-specific element checks.
+- [x] Import [Rust unit arrays and collections](docs/rust-unit.md) as null entries with their usual shape and collection semantics.
+- [x] Bridge [nested Rust options and optional unit values](docs/rust-option-presence.md) with distinct presence states in arguments, returns, aggregates, and sequences.
+- [x] Bridge [shared Rust option references](docs/rust-borrowed-options.md), preserving nested presence, call-scoped inputs, and copied results.
+- [x] Bridge [Rust path types](docs/rust-path-interop.md) through UTF-8 Jayess strings, with call-scoped borrows and copied results.
+- [x] Bridge [Rust OS strings](docs/rust-os-string-interop.md) through the same checked native text conversions.
+- [x] Bridge [boxed, shared, and copy-on-write Rust OS strings](docs/rust-os-string-wrappers.md) through the native text ownership rules.
+- [x] Bridge [Rust C strings](docs/rust-c-string-interop.md) with checked NUL termination on input and UTF-8 validation on return.
+- [x] Bridge [Rust sequences of borrowed native text buffers](docs/rust-borrowed-text-buffers.md) using call-scoped backing storage.
+- [x] Bridge [Rust collections of borrowed native text buffers](docs/rust-borrowed-text-collections.md), including ordered sets and nullable collection rows.
+- [x] Bridge [borrowed native text buffers in Rust map entries](docs/rust-stored-text-map-entries.md), including shared maps and sequences of nullable rows.
+- [x] Bridge [borrowed Rust paths in sequences and collections](docs/rust-borrowed-path-sequences.md), including nullable elements and collection rows.
+- [x] Bridge [boxed, shared, and copy-on-write Rust paths](docs/rust-path-wrappers.md), including nullable sequence elements and ordered sets.
+- [x] Bridge [Rust path keys in maps](docs/rust-path-map-keys.md), including call-scoped borrows and sequences of maps.
+- [x] Bridge [borrowed Rust text and path values in maps](docs/rust-borrowed-map-values.md), including nullable entries and static results.
+- [x] Bridge [paths in fixed-size Rust arrays](docs/rust-fixed-path-arrays.md), including nullable borrowed elements and owned rows in sequences.
+- [x] Bridge [boxed, shared, and copy-on-write elements in fixed-size Rust arrays](docs/rust-fixed-array-wrappers.md) within the existing layout limits.
+- [x] Bridge [Rust `Cow` text and bytes](docs/rust-cow.md) through owned inputs and copied returns.
+- [x] Bridge [shared Rust `Cow` references](docs/rust-cow.md), including optional parameters and copied static returns.
+- [x] Import [Rust signatures with named lifetime parameters](docs/rust-signature-lifetimes.md) while preserving static requirements and borrow ownership.
+- [x] Import [Rust signatures with lifetime bounds](docs/rust-signature-lifetimes.md), including transitive static requirements and lifetime-only where clauses.
+- [x] Discover [Rust signatures with comments between tokens](docs/rust-signature-lifetimes.md), including nested comments and commented lifetime bounds.
+- [x] Bridge [Rust `Cow` sequence elements](docs/rust-cow.md), including boxed slices, borrowed returns, and nested or nullable rows.
+- [x] Bridge [Rust copy-on-write slices](docs/rust-cow.md) of supported owned scalars and aggregates using existing sequence conversions.
+- [x] Bridge [Rust nonzero integers](docs/rust-nonzero.md) with checked construction and safe-integer result conversions.
+- [x] Bridge [Rust wrapping and saturating integers](docs/rust-integer-wrappers.md) with shared checked conversions at the language boundary.
+- [x] Bridge [Rust reverse-order wrappers](docs/rust-reverse.md) around supported owned values, including optional and aggregate contents.
+- [x] Bridge [Rust `RefCell` values](docs/rust-refcell.md) with checked borrowed returns and call-scoped argument storage.
+- [x] Bridge [Rust mutexes and read-write locks](docs/rust-locks.md) with nonblocking shared reads and catchable lock errors.
+- [x] Import [returned Rust borrow and lock guards](docs/rust-borrow-guards.md) with copied contents and catchable lock results.
+- [x] Bridge [Rust once-initialized cells](docs/rust-once-cells.md) and distinguish empty cells from stored null values.
+- [x] Bridge [Rust copyable cells](docs/rust-cell.md) with owned and shared results.
+- [x] Bridge [Rust string-keyed maps](docs/rust-dictionaries.md) to typed Jayess mutable dictionaries.
+- [x] Bridge [Rust maps with typed keys](docs/rust-map-rows.md) as ordered key and value pairs, with recursive conversion and call-scoped borrowed values.
+- [x] Bridge [borrowed Rust string map keys](docs/rust-borrowed-map-keys.md) with call-scoped input borrows and copied results.
+- [x] Bridge [Rust sequences of maps with borrowed string keys](docs/rust-borrowed-map-sequences.md) with call-scoped row storage and nullable rows.
+- [x] Bridge [Rust maps with boxed and shared string keys](docs/rust-dictionaries.md) through the existing text conversions.
+- [x] Bridge Rust copy-on-write values as [map keys](docs/rust-dictionaries.md) and [ordered collection elements](docs/rust-sets.md).
+- [x] Adapt [fixed Jayess records](docs/rust-dictionaries.md) directly to Rust string-keyed map parameters, including nested and optional inputs.
+- [x] Bridge [Rust ordered and hash sets](docs/rust-sets.md) with deduplicated inputs and deterministic sequence returns.
+- [x] Accept [Rust maps and sets with an explicit default hash builder](docs/rust-default-hashers.md).
+- [x] Bridge [Rust deques and linked lists](docs/rust-collections.md) while preserving sequence order and duplicates.
+- [x] Bridge [Rust binary heaps](docs/rust-collections.md) with copied priority-ordered sequences.
+- [x] Support [nested ordered elements in Rust heaps and sets](docs/rust-collections.md), including vectors, boxes, and reverse-order wrappers.
+- [x] Support [shared-pointer elements in Rust sets and heaps](docs/rust-sets.md) with content-based comparison and copied results.
+- [x] Bridge [borrowed text elements in Rust collections](docs/rust-borrowed-collections.md) with call-scoped input borrows and copied results.
+- [x] Bridge [Rust sequences of collections with borrowed text](docs/rust-borrowed-collection-rows.md), including boxed slices and nullable rows.
+- [x] Support [Rust vectors and slices of fixed aggregates](docs/rust-aggregate-sequences.md), including optional rows and copied borrowed returns.
+- [x] Copy [borrowed fields in returned Rust sequence rows](docs/rust-result-rows.md) and propagate errors from fallible elements.
+- [x] Keep [borrowed fields in Rust sequence arguments](docs/rust-borrowed-input-rows.md) alive with per-call backing rows, including nullable and fixed aggregate fields.
+- [x] Support [fixed byte arrays inside Rust sequences](docs/rust-aggregate-sequences.md), including nullable byte buffers and checked lengths.
+- [x] Convert [nested Rust sequences](docs/rust-nested-sequences.md) with ragged and nullable rows and copied borrowed returns.
+- [x] Keep [borrowed elements in nested Rust sequence arguments](docs/rust-nested-sequences.md#borrowed-elements-in-nested-rows) alive through result conversion, including optional boxed rows and fixed byte references.
+- [x] Convert [Rust Rc and Arc values](docs/rust-shared-pointers.md) with supported owned contents, including UTF-8 strings and byte slices.
+- [x] Copy [borrowed contents of returned Rust `Rc<T>` and `Arc<T>`](docs/rust-shared-pointers.md#borrowed-contents-in-return-values) into independent Jayess values.
+- [x] Convert [Rust sequences of boxed and shared values](docs/rust-shared-pointers.md), including nullable elements and copied buffers.
+- [x] Bridge [borrowed Rust shared pointers](docs/rust-shared-pointers.md) with call-scoped arguments and copied returns.
+- [x] Bridge [pinned Rust pointers](docs/rust-pin.md) using call-scoped inputs and shared reads of returned pointees.
+- [x] Bridge [borrowed and unsized Rust pins](docs/rust-pin-views.md), including in-place byte writes, copied returns, and pinned owners inside fixed arrays and sequences.
+- [x] Bridge [borrowed Rust boxes](docs/rust-borrowed-boxes.md), including optional contents and slices.
+- [x] Construct [boxed, shared, and pinned Rust pointers with borrowed contents](docs/rust-borrowed-pointer-rows.md) from call-scoped storage, including nullable sequence rows and copied returns.
+- [x] Export [UTF-8 strings and byte buffers through the shared-library ABI](docs/native-export-buffers.md), including nullable values and fixed aggregate fields.
+- [x] Export [numeric and boolean sequences through the shared-library ABI](docs/native-export-sequences.md), including nullable descriptors, aggregate fields, and typed release functions.
+- [x] Export [string and byte sequences through the shared-library ABI](docs/native-export-buffer-sequences.md) with copied entries and recursive release.
+- [x] Export [sequences with nullable entries through the shared-library ABI](docs/native-export-nullable-items.md), including nullable sequences and recursive buffer release.
+- [x] Export [null and empty shapes through the shared-library ABI](docs/native-export-unit.md) with portable placeholders and preserved presence and sequence length.
+- [x] Export [nested sequences through the shared-library ABI](docs/native-export-nested-sequences.md), including nullable rows and recursive release.
+- [x] Export [sequences of fixed records and tuples](docs/native-export-aggregate-sequences.md) with nullable elements and recursive release.
+- [x] Pass [resizable Jayess arrays through the shared-library ABI](docs/native-export-vectors.md) using copied sequence descriptors.
+- [x] Pass [mutable string-keyed dictionaries through the shared-library ABI](docs/native-export-dictionaries.md) as owned and borrowed entry sequences.
+- [x] Pass [tagged unions through the shared-library ABI](docs/native-export-unions.md), including nullable alternatives and active-value release.
+- [x] Declare [named C constants for ABI union tags](docs/native-export-unions.md) and diagnose export name collisions.
+- [x] Generate [whole-result release functions](docs/native-export-release.md) for owned aggregate and status returns.
+- [x] Add [opt-in status returns for shared-library exports](docs/native-export-status.md), with owned error messages and failed-initialization handling.
+- [x] Expose [fixed-width C integer parameters and returns](docs/native-export-integers.md), including nullable values and recoverable range errors.

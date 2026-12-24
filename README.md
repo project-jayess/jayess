@@ -1,67 +1,122 @@
-# jayess
+# Jayess
 
-Compile Jayess, a JavaScript-like programming language, into a native executable or shared library.
+Jayess is a JavaScript-like language for native applications. This repository is
+the home of the native Jayess compiler. The CLI and CEF GUI build applications
+using embedded Cargo and rustc. [Use the CLI](docs/compiler-cli.md) ·
+[Use the GUI](docs/compiler-gui.md)
 
-Install Node.js 22 or newer. For native builds, also install a Rust toolchain with
-`cargo` and `rustc` on your PATH.
+## Repository layout
 
-Save this example as `hello.jayess`.
+- [compiler/src](compiler/src) contains the native CLI entry point in
+  `main.js`, the compiler library written in Jayess in `standalone/`, and
+  the imported JavaScript compiler used as a behavioral reference.
+- [compiler/gui](compiler/gui) contains the Jayess CEF desktop entry point and its page.
+- [test](test) and [custom-test](custom-test)
+  contain automated tests and manual probes. See
+  [testing built executables](docs/testing-built-executables.md) to run
+  them against the CLI and GUI in `dist/`.
+- `compiler/vendor/rust` pins upstream Rust as a Git submodule. Jayess code and
+  integration live outside that checkout.
+- [scripts](scripts) holds the maintainer scripts that build, package, and publish
+  the native command and its GUI bundles for GitHub Releases.
 
-```js
-function main() {
-  return 0;
-}
-```
-
-```sh
-npx jayess@latest hello.jayess
-npx jayess@latest hello.jayess --out-dir hello-build
-npx jayess@latest hello.jayess --emit-rust --out-dir hello-rust
-npx jayess@latest --help
-```
-
-Executable builds require a top-level `function main()`. Native builds print
-the absolute path to the executable or shared library. The default output
-directory is `build`, relative to your current
-directory. Use a new or empty output directory for each invocation. To rebuild
-an existing generated project, run `cargo build --manifest-path build/Cargo.toml`.
-
-With `--emit-rust`, the CLI generates a Cargo project and prints the path to its
-`Cargo.toml`. This mode does not require Cargo for sources whose dependencies
-the compiler can resolve locally.
-
-## Project settings
-
-Set compiler options in the `jayess` object in your project's `package.json`.
-Jayess finds the nearest `package.json` starting in the entry file's directory.
-The same settings apply to native builds and `--emit-rust`.
-
-```json
-{
-  "name": "hello",
-  "version": "1.2.3",
-  "jayess": {
-    "icon": "assets/hello.png"
-  }
-}
-```
-
-The icon path is relative to that `package.json`. Windows MSVC builds embed
-the icon in the executable. ICO and common raster formats such as PNG and JPEG
-are supported.
-
-Native builds append the selected manifest's `version` to executable and
-shared library filenames by default, for example `jayess_program-1.2.3.exe`.
-The CLI prints the resulting artifact path. Set `jayess.versionedArtifacts`
-to `false` to keep the original filename.
-
-Use `--package-json` to select a manifest by a path relative to your current
-directory.
+For upstream Rust development, initialize the pinned checkout after cloning.
+Source builds of the compiler can use the installed Rust toolchain.
 
 ```sh
-npx jayess@latest src/hello.jayess --package-json config/package.json
+git submodule update --init --recursive compiler/vendor/rust
 ```
 
-Set `jayess.projectKind` to `"shared-library"` to build a native shared
-library. See the [compiler project settings](https://github.com/project-jayess/jayesstorust/blob/main/docs/project-settings.md)
-for export signatures, Cargo dependencies, and supported icon formats.
+## Build the compiler
+
+Building from source requires a development Rust toolchain with Cargo and
+rustc on PATH. The build runs in Windows PowerShell on Windows and Bash
+on Linux and macOS. Node.js and npm are optional for the build commands.
+
+The native CLI and CEF launcher each integrate Cargo, rustc, and the host
+standard library from the pinned upstream Rust revision. A released
+executable can build a Jayess application without a separate Rust or Node.js
+installation. It still uses the platform linker and SDK. Use MSVC Build Tools
+on Windows, a C compiler and linker on Linux, or Xcode Command Line Tools on
+macOS. [Integrated Rust toolchain](docs/integrated-toolchain.md)
+
+### CLI
+
+Run the build from the repository root. The scripts look for the host CLI
+in `dist/` or on PATH. Set `JAYESS_COMPILER` to use a native compiler from
+another location. On a fresh clone, get the host CLI from a
+[previous GitHub release](https://github.com/project-jayess/jayess/releases).
+
+| Command | Target | Output |
+| --- | --- | --- |
+| `npm run build` | Detects the host OS and architecture | Matching directory below |
+| `npm run build:win64` | Windows x64 (MSVC) | `dist/windows-x64/jayess-<version>-windows-x64.exe` |
+| `npm run build:deb64` | Linux x64 (GNU) | `dist/linux-x64/jayess-<version>-linux-x64` |
+| `npm run build:arm64` | Linux ARM64 (GNU) | `dist/linux-arm64/jayess-<version>-linux-arm64` |
+| `npm run build:mac` | macOS ARM64 or Intel on an Intel Mac | `dist/<platform>/jayess-<version>-<platform>` using `macos-arm64` or `macos-x64` |
+
+The named commands select the Rust target. For a cross-build, install that
+Rust target and configure its linker and SDK for Cargo first.
+The build prints the compiler path, with the version and platform in the
+filename for GitHub release downloads.
+
+### CEF desktop GUI
+
+Run `npm run build:gui` on the target desktop host. It builds
+`compiler/gui/main.js` and stages the GUI under
+`dist/<platform>/jayess-gui-<version>-<platform>/`.
+The build also writes `dist/<platform>/jayess-gui-<version>-<platform>.zip` with the complete
+bundle. Install the `zip` command for Linux and macOS GUI builds.
+
+| Platform | Launch path for 0.4.0 |
+| --- | --- |
+| Windows x64 | `dist/windows-x64/jayess-gui-0.4.0-windows-x64/jayess-gui-0.4.0-windows-x64.exe` |
+| Linux x64 | `dist/linux-x64/jayess-gui-0.4.0-linux-x64/jayess-gui-0.4.0-linux-x64` |
+
+Keep the CEF resources and `locales/` with the executable. On Windows,
+keep the matching client DLL there too. Linux requires an X11 or XWayland
+session. Follow the [Linux bundle installation](docs/compiler-gui.md#install-the-linux-bundle)
+for runtime libraries and the Chromium sandbox. CEF builds use CMake,
+Ninja, and a C++ toolchain.
+[GUI build guide](docs/compiler-gui.md) · [CEF prerequisites](docs/cef.md)
+
+### Build without Node.js
+
+Start with a native Jayess executable for your host. Put it on `PATH`,
+set `JAYESS_COMPILER` to its path, or put it in the host directory under
+`dist/`. From the repository root, use the shell for your system.
+
+```sh
+bash scripts/build.sh
+bash scripts/build.sh gui
+```
+
+On Windows:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 host
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 gui
+```
+
+Both entry points accept the target names `win64`, `deb64`, `arm64`,
+`mac`, `mac-arm64`, and `mac-x64`. They print the staged artifact path and
+integrate the pinned Rust payload. The GUI build also requires CEF build
+tools and stages the browser assets. The npm scripts dispatch to the same
+shell commands.
+[Compiler architecture](docs/compiler-architecture.md)
+
+To select another Rust installation for a native build, pass `--toolchain system`
+for the toolchain on PATH or `--toolchain <directory>` for a directory containing
+`bin/cargo` and `bin/rustc`. The GUI exposes the same setting under
+**Compiler options**.
+
+## Distribute the release
+
+Attach the versioned CLI executables and GUI ZIPs from `dist/` to a
+[GitHub release](https://github.com/project-jayess/jayess/releases).
+Download the asset for your OS and CPU. Run the CLI executable directly,
+or extract the GUI ZIP and follow the platform's launch instructions.
+[Build and verify release assets](docs/native-release.md)
+
+See the [language specification](Jayess.md), [documentation index](docs/overview.md),
+and [implementation checklist](checklist.md).

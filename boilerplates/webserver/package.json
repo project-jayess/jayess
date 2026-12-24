@@ -1,0 +1,20 @@
+{
+  "name": "jayess-webserver",
+  "version": "0.0.1",
+  "description": "A native HTTP server built with jayess:express",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "jayess": {
+    "console": true,
+    "outputName": "",
+    "versionedArtifacts": true,
+    "versionedOutputDir": false,
+    "dirs": [],
+    "rustCrates": {},
+    "projectKind": "auto",
+    "catchExportErrors": false,
+    "exportParameters": {},
+    "exportReturns": {}
+  }
+}

@@ -1,0 +1,3 @@
+[submodule "compiler/vendor/rust"]
+	path = compiler/vendor/rust
+	url = https://github.com/rust-lang/rust.git

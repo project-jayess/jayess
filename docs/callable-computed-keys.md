@@ -1,0 +1,23 @@
+# Computed keys in callable parameters
+
+> Node.js probe commands below use the [historical runner setup](workflow.md#historical-nodejs-runners).
+> To build a fixture directly, see [Testing built executables](testing-built-executables.md).
+
+When a function value has no expected signature, Jayess can infer a fixed object shape for a destructured parameter when a computed key has a finite set of string literals. Conditional expressions, nullish coalescing, and short-circuit expressions can contribute to that set.
+
+```js
+const read = (side, { [side === 0 ? "left" : "right"]: value }) => value ?? 0;
+const result = read(1, { left: 19, right: 23 });
+```
+
+The inferred object includes every possible key. Nested object patterns infer their own shapes. The key expression runs at call time and follows ordinary computed-read typing, which includes `null`. Arbitrary computed expressions still need an expected signature to supply the object shape.
+
+Destructuring rest bindings use the inferred fixed shape. For an object pattern with a computed key, the rest binding can retain alternative keys that the current call did not select. Reads such as `rest.extra` add numeric fields to the inferred object. A literal rest index used by a numeric operator adds the required array positions. Optional reads such as `rest[0] ?? 0` can still use their fallback with a shorter inferred array.
+
+Additional fields and positions inferred for destructured arguments are part of the callable's fixed signature. For a standalone function value with a final `...rest` identifier, numeric uses of literal rest indices set a minimum argument count. For example, `(...values) => values[1] * 2` takes at least two numbers. A contextually typed callback uses the argument shapes supplied by its caller. [First-class variadic callables](variadic-callables.md)
+
+Run `node custom-test/callable-computed-keys/run.js` to verify this with a named function value and a nested arrow-function parameter. The probe compares source-only and native output and saves its executable in `dist`.
+
+Run `node custom-test/callable-rest-shape/run.js` for extra rest fields, numeric rest indices, and local shadowing.
+
+Run `node custom-test/callable-rest-arity/run.js` for named and anonymous function values with inferred minimum rest counts.

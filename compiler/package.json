@@ -1,0 +1,61 @@
+{
+  "name": "jayess-native-compiler",
+  "private": true,
+  "jayess": {
+    "rustCrates": {
+      "jayess_desktop_sources": {
+        "path": "src/native/desktop-sources",
+        "signatures": {
+          "desktop_sources": {
+            "result": "String",
+            "parameters": [
+              "&str"
+            ]
+          }
+        },
+        "packageName": "jayess-desktop-sources"
+      },
+      "jayess_source_signatures": {
+        "path": "src/native/rust-source",
+        "signatures": {
+          "build_toolchain": {
+            "result": "String",
+            "parameters": [
+              "&str"
+            ]
+          },
+          "registry_signatures_in": {
+            "result": "String",
+            "parameters": [
+              "&str",
+              "&str",
+              "&str",
+              "&str",
+              "&str",
+              "bool",
+              "&str"
+            ]
+          },
+          "rust_signatures": {
+            "result": "String",
+            "parameters": [
+              "&str"
+            ]
+          },
+          "registry_signatures": {
+            "result": "String",
+            "parameters": [
+              "&str",
+              "&str",
+              "&str",
+              "&str",
+              "&str",
+              "bool"
+            ]
+          }
+        },
+        "packageName": "jayess-source-signatures"
+      }
+    }
+  }
+}

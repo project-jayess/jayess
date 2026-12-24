@@ -1,7 +1,7 @@
 {
   "name": "jayess",
-  "version": "0.2.0",
-  "description": "compiles Jayess to Rust builds, npx jayess@latest [arguments]",
+  "version": "0.4.0",
+  "description": "Native Jayess compiler distribution",
   "keywords": [
     "compile",
     "compiler",
@@ -19,16 +19,14 @@
   "license": "MIT",
   "author": "Victor Chanil Park",
   "type": "module",
-  "bin": {
-    "jayess": "cli.js"
-  },
-  "files": [
-    "cli.js"
-  ],
-  "engines": {
-    "node": ">=22"
-  },
-  "dependencies": {
-    "jayesstorust": "^0.2.0"
+  "private": true,
+  "files": [],
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:win64": "node scripts/build.js win64",
+    "build:deb64": "node scripts/build.js deb64",
+    "build:arm64": "node scripts/build.js arm64",
+    "build:mac": "node scripts/build.js mac",
+    "build:gui": "node scripts/build.js gui"
   }
 }

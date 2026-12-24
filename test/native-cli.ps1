@@ -1,0 +1,58 @@
+param(
+    [Parameter(Mandatory)] [string] $Compiler
+)
+
+$ErrorActionPreference = 'Stop'
+$repository = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$compilerPath = (Resolve-Path -LiteralPath $Compiler).Path
+$work = (New-Item -ItemType Directory -Path (Join-Path $repository ('temp/native-cli-' + [guid]::NewGuid())) -Force).FullName
+
+function Invoke-Compiler {
+    param([string[]] $Arguments)
+    $output = & $compilerPath @Arguments
+    if ($LASTEXITCODE) { throw "Compiler failed for $Arguments" }
+    return $output
+}
+
+function Assert-Rejected {
+    param([string[]] $Arguments, [string] $Diagnostic)
+    $stdout = Join-Path $work 'error.stdout'
+    $stderr = Join-Path $work 'error.stderr'
+    & $compilerPath @Arguments > $stdout 2> $stderr
+    if ($LASTEXITCODE -ne 1 -or (Get-Item $stdout).Length -or !(Select-String -Path $stderr -SimpleMatch $Diagnostic)) {
+        throw "Expected rejection for $Arguments with diagnostic '$Diagnostic'."
+    }
+}
+
+$package = Get-Content -LiteralPath (Join-Path $repository package.json) -Raw | ConvertFrom-Json
+if ((Invoke-Compiler @('-v')) -ne $package.version) { throw 'Version mismatch.' }
+$help = (Invoke-Compiler @('-h')) -join "`n"
+if ($help -notlike 'Usage: jayess*') { throw 'Missing help.' }
+Assert-Rejected @('--unknown') 'Unknown option'
+Assert-Rejected @('--out-dir=') 'requires a nonempty path'
+Assert-Rejected @('--package-json') 'requires a nonempty path'
+Assert-Rejected @() 'Provide one Jayess entry file'
+
+$entry = Join-Path $repository 'custom-test/native-compiler/main.js'
+$first = Join-Path $work 'first output'
+$second = Join-Path $work second
+$manifest = Invoke-Compiler @('--emit-rust', "--out-dir=$first", '--', $entry)
+$secondManifest = Invoke-Compiler @($entry, '--emit-rust', '-o', $second)
+foreach ($file in 'Cargo.toml', 'src/main.rs') {
+    $firstHash = (Get-FileHash -LiteralPath (Join-Path $first $file)).Hash
+    if ($firstHash -ne (Get-FileHash -LiteralPath (Join-Path $second $file)).Hash) {
+        throw "Non-deterministic output in $file."
+    }
+}
+if (!(Test-Path -LiteralPath $manifest) -or !(Test-Path -LiteralPath $secondManifest)) {
+    throw 'Expected Cargo manifest paths.'
+}
+$original = (Get-FileHash -LiteralPath $manifest).Hash
+Assert-Rejected @($entry, '--emit-rust', '-o', $first) 'directory must be empty'
+if ($original -ne (Get-FileHash -LiteralPath $manifest).Hash) { throw 'Existing manifest was modified.' }
+
+$invalid = Join-Path $work invalid.js
+Set-Content -LiteralPath $invalid 'function main( {'
+Assert-Rejected @($invalid, '--emit-rust', '-o', (Join-Path $work rejected)) 'invalid.js'
+if (Test-Path -LiteralPath (Join-Path $work rejected)) { throw 'Syntax error wrote output.' }
+Write-Output 'Native CLI, diagnostics, and output checks passed.'
