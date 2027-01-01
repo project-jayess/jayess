@@ -4,22 +4,22 @@
 
 ### Native Jayess compiler
 
-- [x] Verify that Windows CLI and GUI builds, Rust emission, and development mode accept a package manifest and run asset prerequisites in order. [Build plans](docs/project-settings.md#build-plan)
+- [x] Remove the compiler's development runner and GUI controls. Keep Rino browser preview and explicit project builds. [CLI](docs/compiler-cli.md) · [GUI](docs/compiler-gui.md)
+
+- [x] Verify that Windows CLI and GUI builds and Rust emission accept a package manifest and run asset prerequisites in order. [Build plans](docs/project-settings.md#build-plan)
 
 - [x] Verify `lib:` imports, scalar C ABI calls, and library staging in the Windows and Linux x64 CLI and GUI distributions. [Native library imports](docs/native-libraries.md)
 
 - [x] Verify that Rino bundles installed frontend packages for browser module scripts and reloads the preview after dependency edits. [Rino frontend packages](docs/rino.md#import-installed-frontend-packages)
 - [x] Verify the grouped CEF and Rino build with root-installed Vue, file and inline JavaScript and TypeScript imports, and collected CSS. [CEF and Vue fixture](docs/testing-built-executables.md#cef-and-vue-with-rino)
 - [x] Verify Windows executable names and versions for CEF and WebGUI apps, including the packaged compiler. [Windows app metadata](docs/project-settings.md#windows-app-name-in-task-manager)
-- [x] Verify GUI development startup and rebuilds on Windows and Linux x64. Verify Stop on Windows, cleanup on window close on Linux, and retained Rust revisions. [GUI development mode](docs/compiler-gui.md#run-in-development-mode)
 - [x] Render the compiler GUI from `compiler/gui/www/` with native Rino and verify the packaged Windows and Linux x64 CEF build and project-creation flows. [GUI frontend](docs/compiler-gui.md#edit-the-frontend)
 - [x] Bundle offline documentation in the GUI and verify that the Windows package opens it in a separate window and navigates between guides. [Offline documentation](docs/compiler-gui.md#read-the-documentation-offline)
-- [x] Verify that native development mode builds and restarts the app, keeps the last working app on build errors, and preserves generated Rust revisions. [Development mode](docs/dev-mode.md)
 - [x] Verify native Rino site generation, snapshot recovery, and preview reload after component edits. [Rino](docs/rino.md)
 - [x] Verify Rino browser TypeScript, root-installed Vue, localized pages, CSS imports, and sitemaps. [Rino layout](docs/testing-built-executables.md#rino-site-layout)
 - [x] Verify ordered steps, concurrent groups, step failure handling, and manifest-relative default output in build plans. [Build plans](docs/project-settings.md#build-plan)
 - [x] Verify output directory precedence for single-entry and grouped builds with the Windows CLI and GUI. [Output directory](docs/project-settings.md#output-directory)
-- [x] Separate generated Rust and build helpers from staged native artifacts. Verify executable, shared-library, grouped, CEF, and development builds on Windows. [Output directory](docs/project-settings.md#output-directory)
+- [x] Separate generated Rust and build helpers from staged native artifacts. Verify executable, shared-library, grouped, and CEF builds on Windows. [Output directory](docs/project-settings.md#output-directory)
 - [x] Verify the Windows CLI and packaged GUI use separate workspace and artifact directories with Cargo and rustc off PATH. [Integrated toolchain checks](docs/integrated-toolchain.md#verified-releases)
 - [x] Verify ordered and concurrent `jayess` arrays with independent entry settings in the Windows CLI and GUI, including existing `jayess.build` manifests. [Build plans](docs/project-settings.md#build-plan)
 - [x] Verify ordered Rino frontend generation and embedding in both desktop starters, and live rendering in the web server starter. [Starter projects](docs/boilerplates.md#build-a-rino-starter)
@@ -31,6 +31,9 @@
 - [x] Verify the 0.5.0 Windows and Linux x64 CLI executables and extracted GUI ZIPs. Exercise native builds, shared-library ABI calls, and project creation. [Testing built executables](docs/testing-built-executables.md)
 - [x] Stage the 0.6.0 Windows x64 CLI and GUI releases. Verify the command-line and Windows file versions and run native builds with the embedded toolchain.
 - [x] Stage the 0.7.0 Windows x64 CLI and GUI releases and verify the reported versions, Windows metadata, GUI archive, and embedded toolchain.
+- [x] Stage the 0.8.0 Windows x64 CLI and GUI releases. Verify version reporting, live GUI build progress, and native builds with the embedded toolchain.
+- [x] Stage the 0.8.0 Linux x64 CLI and GUI releases. Verify version reporting and native builds in the Linux guest.
+- [x] Clear generated manual probe outputs and document how to keep future fixture builds under `temp/`. [Generated test output](docs/testing-built-executables.md#generated-test-output)
 
 - [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
 - [x] Build stage 1 rustc, the standard library, and Cargo from the pinned upstream sources in a separate checkout. Repeat the native corpus with the locally built toolchain.
@@ -47,6 +50,7 @@
 - [x] Add host-detected and target-specific npm build commands for the native CLI and a separate CEF GUI command. Verify the Windows CLI and GUI builds, and the Linux x64 cross-build.
 - [x] Generate the CEF compiler GUI project with a local page, native path pickers, and native build and Rust emission requests.
 - [x] Run the GUI request handler against the manual fixture and verify the generated Cargo project and native program result.
+- [x] Show elapsed time, package steps, and Cargo output during GUI builds. Verify live progress in the packaged Windows compiler.
 - [x] Package the Windows CEF compiler GUI under `dist/jayess-gui-<version>-windows-x64/` and verify window and renderer startup.
 - [x] Build and stage the Linux x64 CEF compiler under `dist/jayess-gui-<version>-linux-x64/`. Verify that the installed GUI builds and runs the native probe on Ubuntu under Xvfb. [Linux CEF GUI test](docs/testing-built-executables.md#linux-cef-gui)
 - [x] Submit a Transpile into Rust request through the packaged CEF window and verify the resulting Cargo manifest.
@@ -93,8 +97,6 @@ and packed compiler probes when macOS hardware is available.
 - [x] Emit native video frames as RGBA byte buffers through the platform decoder. [Native media](docs/media.md)
 - [x] Compile JSX markup with escaped scalar values, typed component props, and child collections. Preserve interpolation order when generators suspend. [JSX markup](docs/scene-markup.md)
 - [x] Drain native events into repeatable batches and dispatch coalesced events to typed callbacks. Track the target frame rate and measured presentations separately. [Window callbacks](docs/window-callbacks.md)
-- [x] Add a development runner that rebuilds when project files change, including bundled assets, and restarts the app after a successful build. [Development mode](docs/dev-mode.md)
-- [x] Configure dev watch directories and excluded subtrees through `jayess.watch` or CLI flags. Verify rebuilds for included edits and per-list CLI overrides. [Watch directories](docs/dev-mode.md#watch-directories)
 
 ### Project package settings
 
@@ -225,7 +227,7 @@ and packed compiler probes when macOS hardware is available.
 - [x] Parse an entry function with a numeric return expression and emit Rust with source-generation tests.
 - [x] Emit a Cargo project and native entry wrapper for a Jayess `main()`. Verify a minimal executable builds and runs.
 - [x] Implement explicit `compileFile()` with executable path reporting and tests for Cargo failures.
-- [x] Show Rust installation guidance when native builds or dev mode lack a usable toolchain.
+- [x] Show Rust installation guidance when native builds lack a usable toolchain.
 - [x] Implement initialized numeric `var` and `const`, assignment, nested blocks, and lexical binding resolution.
 - [x] Implement top-level function declarations, numeric parameters, direct calls, and checked returns.
 - [x] Implement booleans, null, exact-type equality, numeric comparisons, conditionals, short-circuit operators, and while loops.

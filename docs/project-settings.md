@@ -85,8 +85,6 @@ helper that has a later step in its group stays in `build/`.
 any `run: true` step followed by another step in the same group, so the
 later step can package its generated files. For plans with only source
 emission steps, the compiler can write the projects without invoking Cargo.
-`jayess dev package.json` reruns the plan before restarting the executable
-steps that omit `run: true`.
 [Build a Rino starter](boilerplates.md#build-a-rino-starter)
 
 ## Output directory
@@ -105,7 +103,7 @@ directory to protect previous artifacts.
 ## Rust crate imports
 
 The entries in the compiler repository's `compiler/package.json` connect
-the compiler to its own native helpers for development supervision,
+the compiler to its own native helpers for GUI build workers,
 the Windows GUI launcher, version metadata, embedded starter files,
 desktop runtime sources, Rust signature discovery, and toolchain selection.
 Application starters can keep `rustCrates` empty. The compiler supplies

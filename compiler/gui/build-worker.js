@@ -1,6 +1,6 @@
 import { error, print, readStdin } from "jayess:console";
 import { stringify, parse } from "jayess:json";
-import { gui_build_start, gui_build_status } from "rust:jayess_dev_supervisor";
+import { gui_build_start, gui_build_status } from "rust:jayess_gui_launcher";
 import { buildFromRequest } from "./request.js";
 import { requestedPath } from "../src/standalone/project-settings.js";
 

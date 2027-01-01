@@ -3,7 +3,6 @@
   "private": true,
   "jayess": {
     "rustCrates": {
-      "jayess_dev_supervisor": { "path": "src/native/dev-supervisor", "packageName": "jayess-dev-supervisor" },
       "jayess_compiler_version": { "path": "src/native/compiler-version", "packageName": "jayess-compiler-version" },
       "jayess_boilerplate_assets": { "path": "src/native/boilerplate-assets", "packageName": "jayess-boilerplate-assets" },
       "jayess_desktop_sources": { "path": "src/native/desktop-sources", "packageName": "jayess-desktop-sources" },
@@ -13,7 +12,9 @@
         "packageName": "jayess-gui-launcher",
         "signatures": {
           "launch_windows_gui": { "parameters": [], "result": "i32" },
-          "restore_shell_directory": { "parameters": [], "result": "String" }
+          "restore_shell_directory": { "parameters": [], "result": "String" },
+          "gui_build_start": { "parameters": ["&str"], "result": "String" },
+          "gui_build_status": { "parameters": [], "result": "String" }
         }
       }
     }

@@ -176,7 +176,3 @@ Run the printed executable with `preview custom-test/rino` and open the URL.
 Edit `custom-test/rino/components/banner.html` or
 `custom-test/rino/mds/welcome.md` to see the browser refresh. Run it with
 `build custom-test/rino temp/rino-site` to inspect the generated HTML and CSS.
-
-For changes to the Jayess application itself, use the separate
-[native development runner](dev-mode.md). That runner also supports apps
-with no Rino dependency.

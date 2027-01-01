@@ -1,3 +1,7 @@
+mod build_worker;
+
+pub use build_worker::{gui_build_start, gui_build_status};
+
 #[cfg(windows)]
 const SHELL_DIRECTORY: &str = "JAYESS_GUI_SHELL_DIRECTORY";
 

@@ -13,25 +13,15 @@ if ($LASTEXITCODE -ne 0 -or $projects.Count -ne 3 -or
     throw 'Manifest-driven transpilation failed to render the WebGUI assets.'
 }
 
-$log = Join-Path $work stdout.log
-$errors = Join-Path $work stderr.log
-$runner = Start-Process -FilePath $compilerPath -ArgumentList @('dev', '--package-json', ('"{0}"' -f $manifest)) -RedirectStandardOutput $log -RedirectStandardError $errors -NoNewWindow -PassThru
-try {
-    for ($attempt = 0; $attempt -lt 240; $attempt++) {
-        $output = Get-Content -LiteralPath $log -Raw
-        if ($output -match 'WebGUI plan ready' -and $output -match 'Concurrent plan ready') { break }
-        if ($runner.HasExited) { throw "Development exited with status $($runner.ExitCode)." }
-        Start-Sleep -Milliseconds 500
-    }
-    if ($output -notmatch 'WebGUI plan ready' -or $output -notmatch 'Concurrent plan ready') {
-        throw "The package plan did not start both apps. $(Get-Content -LiteralPath $errors -Raw)"
-    }
-    $assets = Join-Path $work 'temp/*/revision-1/build/g1/generated/www/index.html'
-    if (@(Get-Item -Path $assets -ErrorAction SilentlyContinue).Count -ne 1) {
-        throw 'Development assets were not generated in the manifest-relative revision workspace.'
-    }
-} finally {
-    if (!$runner.HasExited) { $runner.Kill($true); $runner.WaitForExit() }
-    $runner.Dispose()
+$artifacts = & $compilerPath build --package-json $manifest
+if ($LASTEXITCODE -ne 0 -or $artifacts.Count -ne 3 -or !(Test-Path -LiteralPath (Join-Path $work dist))) {
+    throw 'Manifest-driven build did not stage both applications.'
 }
-Write-Output 'Package input transpiled the WebGUI plan and started both development apps.'
+$expected = 'WebGUI plan ready', 'Concurrent plan ready'
+for ($index = 0; $index -lt $expected.Count; $index++) {
+    $answer = & $artifacts[$index + 1]
+    if ($LASTEXITCODE -ne 0 -or $answer -cne $expected[$index]) {
+        throw "Unexpected output from package plan app $($index + 1)."
+    }
+}
+Write-Output 'The package plan generated frontend assets, transpiled the project, and built both apps.'

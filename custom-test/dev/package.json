@@ -1,6 +1,0 @@
-{
-  "name": "development-probe",
-  "private": true,
-  "type": "module",
-  "jayess": { "watch": { "include": ["src"] } }
-}

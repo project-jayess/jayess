@@ -1,5 +1,3 @@
-import { startDevelopment } from "../development.js";
-
 const form = document.querySelector("form");
 const entry = document.querySelector("#entry");
 const output = document.querySelector("#output");
@@ -26,7 +24,7 @@ export async function request(job, payload, pending, receive, status = result) {
   status.textContent = pending;
   try {
     const reply = job === "build" || job === "emit-rust"
-      ? await runBuild(job, payload) : await window.jayess.request(job, payload);
+      ? await runBuild(job, payload, status, pending) : await window.jayess.request(job, payload);
     receive(reply);
   } catch (error) {
     status.dataset.error = "true";
@@ -36,9 +34,14 @@ export async function request(job, payload, pending, receive, status = result) {
   }
 }
 
-async function runBuild(job, payload) {
+async function runBuild(job, payload, status, pending) {
+  const started = Date.now();
   let reply = JSON.parse(await window.jayess.request(job, payload));
   while (reply.state === "running") {
+    const elapsed = Math.floor((Date.now() - started) / 1000);
+    const heading = `${pending} (${elapsed}s)`;
+    status.textContent = reply.text ? `${heading}\n\n${reply.text}` : heading;
+    status.scrollTop = status.scrollHeight;
     await new Promise(resolve => setTimeout(resolve, 300));
     reply = JSON.parse(await window.jayess.request("build-status", ""));
   }
@@ -68,10 +71,6 @@ form.addEventListener("submit", (event) => {
   for (const name of ["versionedArtifacts", "versionedOutputDir"]) {
     const value = document.getElementById(name).value;
     if (value) options[name] = value === "true";
-  }
-  if (job === "dev-start") {
-    startDevelopment(options);
-    return;
   }
   const pending = job === "build" ? "Building native program…" : "Transpiling into Rust…";
   request(job, JSON.stringify(options), pending, (path) => { result.textContent = path; });

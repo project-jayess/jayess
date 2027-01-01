@@ -71,14 +71,13 @@ export function transpileFile(entryFilename = "", targetDirectory = "", options 
   return generateProject(entryFilename, targetDirectory, options, false, step, "").project;
 }
 
-export function compileFile(entryFilename = "", targetDirectory = "", options = parse("{}"), developmentCache = "", step = null, workspace = "") {
+export function compileFile(entryFilename = "", targetDirectory = "", options = parse("{}"), step = null, workspace = "") {
   const generated = generateProject(entryFilename, targetDirectory, options, true, step, workspace);
   const project = generated.project;
   const root = dirname(project.manifestPath);
   const library = project.headerPath !== null;
-  if (developmentCache !== "" && library) { throw "Development mode requires an executable project"; }
   const built = buildArtifact(project, root, generated.version, generated.icon, library, generated.cef,
-    generated.appName, generated.outputName, generated.toolchain, developmentCache);
+    generated.appName, generated.outputName, generated.toolchain);
   const artifact = stageNative(project, built, generated.resultDirectory, root, generated.cef, generated.appName);
   return { manifestPath: project.manifestPath, entryPath: project.entryPath, headerPath: artifact.headerPath,
     executablePath: artifact.executablePath, libraryPath: artifact.libraryPath, bundlePath: artifact.bundlePath,

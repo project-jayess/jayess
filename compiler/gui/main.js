@@ -6,12 +6,10 @@ import { args } from "jayess:system";
 import { restore_shell_directory } from "rust:jayess_gui_launcher";
 import { runCommand } from "../src/command/run.js";
 import { compilerRequest } from "./request.js";
-import { developmentRequest, runDevelopmentWorker } from "./development.js";
 import { backgroundBuild, runGuiBuildWorker } from "./build-worker.js";
 
 export function runCommandIfRequested() {
   if (length(args()) <= 1) { return null; }
-  if (get(args(), 1) === "--gui-development-worker") { return runDevelopmentWorker(); }
   if (get(args(), 1) === "--gui-build-worker") { return runGuiBuildWorker(); }
   const failure = restore_shell_directory();
   if (failure !== "") { error(`jayess: ${failure}`); return 1; }
@@ -21,9 +19,6 @@ export function runCommandIfRequested() {
 export function handleWindowRequest(job, payload) {
   if (job === "build" || job === "emit-rust" || job === "build-status") {
     return backgroundBuild(job, payload);
-  }
-  if (job === "dev-start" || job === "dev-stop" || job === "dev-status") {
-    return developmentRequest(job, payload);
   }
   if (job === "entry") {
     return waitSync(openFile({ title: "Select a Jayess entry file", filters: [{ name: "Jayess source", extensions: ["js", "jayess"] }] })) ?? "";

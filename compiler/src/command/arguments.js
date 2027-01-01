@@ -1,6 +1,6 @@
 import { indexOf, slice, startsWith } from "jayess:string";
 import { args } from "jayess:system";
-import { join, length, mutable, push } from "jayess:array";
+import { join, mutable, push } from "jayess:array";
 import { parse, stringify } from "jayess:json";
 import { isPackageInput, withPackageInput } from "./build-input.js";
 import { requestedPath } from "../standalone/project-settings.js";
@@ -17,15 +17,13 @@ function isPathOption(name) {
   return name === "-o" || name === "--out-dir" || pathKey(name) !== "";
 }
 
-export function parseArguments(development = false, project = false) {
+export function parseArguments(project = false) {
   var entry = "";
   var output = "";
   const settings = mutable([""]);
   var emitRust = false;
   var positionalOnly = false;
-  var skip = development || project ? 2 : 1;
-  const include = mutable([""]);
-  const exclude = mutable([""]);
+  var skip = project ? 2 : 1;
   var pathOption = "";
   var action = "build";
   var entries = "";
@@ -40,8 +38,6 @@ export function parseArguments(development = false, project = false) {
       }
       const key = pathKey(pathOption);
       if (pathOption === "--entries") { entries = arg; }
-      else if (pathOption === "--include") { push(include, stringify(arg)); }
-      else if (pathOption === "--exclude") { push(exclude, stringify(arg)); }
       else if (key !== "") {
         push(settings, `${stringify(key)}:${stringify(arg)}`);
       } else {
@@ -65,7 +61,7 @@ export function parseArguments(development = false, project = false) {
       }
       const separator = indexOf(arg, "=");
       const name = separator < 0 ? arg : slice(arg, 0, separator);
-      if (!development && name === "--entries") {
+      if (name === "--entries") {
         if (entries !== "") { throw "Provide --entries only once"; }
         if (separator < 0) { pathOption = name; }
         else {
@@ -94,7 +90,7 @@ export function parseArguments(development = false, project = false) {
         push(settings, arg === "--versioned-artifacts" ? '"versionedArtifacts":true' : '"versionedArtifacts":false');
         continue;
       }
-      if (isPathOption(arg) || (development && (arg === "--include" || arg === "--exclude"))) {
+      if (isPathOption(arg)) {
         pathOption = arg;
         continue;
       }
@@ -118,12 +114,9 @@ export function parseArguments(development = false, project = false) {
   }
   if (action === "build") {
     if (entries !== "" && entry !== "") { throw "Use an entry file or a build plan"; }
-    if (!project && !development && entries === "" && entry === "" && requestedPath(options, "packageJson") === "") {
+    if (!project && entries === "" && entry === "" && requestedPath(options, "packageJson") === "") {
       throw "Provide a Jayess entry file or package.json, use build, or supply --entries";
     }
   }
-  if (development && emitRust) { throw "Development mode builds an executable and cannot use --emit-rust"; }
-  const watchInclude = length(include) === 1 ? "" : `[${slice(join(include, ","), 1)}]`;
-  const watchExclude = length(exclude) === 1 ? "" : `[${slice(join(exclude, ","), 1)}]`;
-  return { entry, output, options, emitRust, action, watchInclude, watchExclude, entries };
+  return { entry, output, options, emitRust, action, entries };
 }

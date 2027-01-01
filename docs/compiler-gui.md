@@ -46,8 +46,10 @@ and optionally select a fresh output directory. Leave **Output directory**
 blank to use `jayess.outputDir` or the default beside the manifest. Native
 artifacts go to `dist/` and the Cargo workspace goes under `build/`.
 **Transpile into Rust** defaults to `build/`. The result shows the artifact
-path or the compiler diagnostic. Builds and Rust emission run in a worker
-process so the compiler window stays responsive.
+path or the compiler diagnostic. While a build runs, the result shows elapsed
+time, the active package step, and recent Cargo output. A first CEF build can
+take several minutes while Cargo compiles its dependencies. Builds and Rust
+emission run in a worker process so the compiler window stays responsive.
 
 For a [build plan](project-settings.md#build-plan), choose `package.json`
 in **Package manifest** and leave **Entry file** blank. **Build native**
@@ -84,24 +86,6 @@ offline. Links to source files and external sites require internet access.
 
 The GUI build renders those Markdown files into bundled HTML with
 `jayess:rino`. Rebuild the GUI to include documentation changes.
-
-## Run in development mode
-
-Choose an **Entry file** for one app, or choose a **Package manifest** and
-leave **Entry file** blank to run the project plan. Select **Start
-development**. The compiler watches the project, runs build helpers, and
-starts the resulting apps. After a successful rebuild, it restarts the
-apps. A failed build keeps the last working apps running. The development log displays build diagnostics,
-application output, and the paths to the generated Rust for each successful
-revision. The selected compiler options apply to each build.
-Development creates a fresh session directory under the project’s
-`temp/` directory or the selected output directory. Use the terminal
-`dev` command for apps that read from standard input.
-
-Select **Stop development** to stop the app and watcher. Closing the compiler
-window also stops the session. A build already underway can finish writing
-its revision. The runner waits for that build to finish before another
-development session can start. [Watch settings](dev-mode.md#watch-directories)
 
 ## Build on a CEF desktop host
 

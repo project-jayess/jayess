@@ -8,6 +8,17 @@ artifact directory. The historical Node.js tests use their original
 compiler and workspace conventions. Install the platform linker and
 SDK required by the [native build instructions](native-release.md).
 
+## Generated test output
+
+For manual runs, pass `-o temp/<probe>` to keep executables and their Cargo
+workspaces out of the fixture directories. Cargo intermediates and CEF
+runtime files can take several GiB after building multiple probes.
+
+Once a build and its executable have stopped, you can remove that fixture's
+generated `build/`, `build-rust/`, `dist/`, or historical `rust/` directory.
+Keep its source, manifest, and lockfile. If you remove the Vue fixture's
+`node_modules/`, restore it with `npm --prefix custom-test/cef-rino-vue ci`.
+
 ## CLI
 
 ```powershell
@@ -17,7 +28,7 @@ $compiler = "./dist/jayess-$version-windows-x64.exe"
 ./test/boilerplates.ps1 -Compiler $compiler
 ./test/build-groups.ps1 -Compiler $compiler
 ./test/cli-output-options.ps1 -Compiler $compiler
-./test/dev-mode.ps1 -Compiler $compiler
+./test/package-input.ps1 -Compiler $compiler
 ./test/rino.ps1 -Compiler $compiler
 ./test/embedded-toolchain.ps1 -Compiler $compiler
 ./test/native-corpus.ps1 -Compiler $compiler
@@ -68,8 +79,6 @@ are removed from the GUI's PATH during the check. It also submits the
 **Create project** form and checks the new starter's manifest and page.
 It opens **Documentation** in a second window, follows a guide link, and
 closes the documentation window before continuing.
-The test starts development mode, edits the fixture, checks that both
-generated Rust revisions were kept, and stops the app with the GUI button.
 
 ## CEF and Vue with Rino
 
@@ -142,7 +151,6 @@ before running the packaged-window smoke test against the installed bundle:
 
 ```sh
 bash test/gui-window.sh /opt/jayess/jayess-gui-0.5.0-linux-x64/jayess-gui-0.5.0-linux-x64
-bash test/gui-development.sh /opt/jayess/jayess-gui-0.5.0-linux-x64/jayess-gui-0.5.0-linux-x64
 ```
 
 The test uses software rendering, submits a native build in the CEF

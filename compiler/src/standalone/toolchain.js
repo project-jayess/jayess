@@ -2,7 +2,8 @@ import { build_toolchain } from "rust:jayess_source_signatures";
 import { parse } from "jayess:json";
 import { platform } from "jayess:os";
 import { join, resolve } from "jayess:path";
-import { runSync } from "jayess:subprocess";
+import { spawn } from "jayess:subprocess";
+import { buildProgress, collectBuildProcess } from "./build-progress.js";
 import { externalPath } from "./external-path.js";
 import { stringField } from "./json-fields.js";
 
@@ -15,8 +16,10 @@ export function selectToolchain(requested) {
 }
 
 export function runCargo(root, options) {
-  if (root === "") { return runSync("cargo", options); }
+  buildProgress("Running Cargo…");
+  if (root === "") { return collectBuildProcess(spawn("cargo", options)); }
   const suffix = platform() === "windows" ? ".exe" : "";
   const bin = externalPath(join(root, "bin"));
-  return runSync(join(bin, `cargo${suffix}`), options, { env: { RUSTC: join(bin, `rustc${suffix}`) } });
+  const cargo = spawn(join(bin, `cargo${suffix}`), options, { env: { RUSTC: join(bin, `rustc${suffix}`) } });
+  return collectBuildProcess(cargo);
 }

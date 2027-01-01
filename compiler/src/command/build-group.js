@@ -8,6 +8,7 @@ import { externalPath } from "../standalone/external-path.js";
 import { buildStepEntry } from "../standalone/project-step-settings.js";
 import { stepOutputDirectory } from "./step-output.js";
 import { runsStep } from "./build-distribution.js";
+import { buildProgress } from "../standalone/build-progress.js";
 
 function stepOptions(settings, manifest, root, assets, step, run) {
   const parts = mutable([`"buildAssetDirectory":${stringify(assets)}`, `"buildAssetProject":${stringify(root)}`]);
@@ -27,7 +28,7 @@ function runHelper(executable, root, assets) {
   if (!ok(result)) { throw `Build step executable failed (${result.exitCode})\n${result.stderr}${result.stdout}`; }
 }
 
-export function runGroup(root, manifest, directory, steps, settings, mode, distribution) {
+export function runGroup(root, manifest, directory, steps, settings, emitRust, distribution) {
   const assets = join(directory, "generated");
   createDirectoriesSync(assets);
   const outputs = mutable([""]);
@@ -35,7 +36,6 @@ export function runGroup(root, manifest, directory, steps, settings, mode, distr
   const list = items(parse(steps));
   const destinations = items(parse(distribution));
   const overrides = parse(settings);
-  const emitRust = mode === "emit";
   var index = 0;
   for (const step of list) {
     index = index + 1;
@@ -44,6 +44,7 @@ export function runGroup(root, manifest, directory, steps, settings, mode, distr
     const options = stepOptions(overrides, manifest, root, assets, step, helper);
     const destination = stepOutputDirectory(directory, step, index, !emitRust);
     try {
+      buildProgress(`Preparing ${entry} (${index}/${length(list)})…`);
       const source = resolve(root, entry);
       if (emitRust && !helper) {
         push(outputs, transpileFile(source, destination, options, step).manifestPath);
@@ -51,14 +52,13 @@ export function runGroup(root, manifest, directory, steps, settings, mode, distr
       }
       const selected = emitRust ? "" : asString(get(destinations, index - 1)) ?? "";
       const output = selected === "" ? join(destination, "out") : selected;
-      const built = compileFile(source, output, options, "", step, destination);
-      if (helper) { runHelper(built.executablePath, root, assets); }
-      if (emitRust) { push(outputs, built.manifestPath); }
-      else if (mode !== "dev") {
-        push(outputs, built.bundlePath ?? built.executablePath ?? built.libraryPath ?? built.manifestPath);
-      } else if (!helper && built.executablePath !== null) {
-        push(outputs, `{"executable":${stringify(built.executablePath)},"source":${stringify(built.entryPath)}}`);
+      const built = compileFile(source, output, options, step, destination);
+      if (helper) {
+        buildProgress(`Running ${entry}…`);
+        runHelper(built.executablePath, root, assets);
       }
+      if (emitRust) { push(outputs, built.manifestPath); }
+      else { push(outputs, built.bundlePath ?? built.executablePath ?? built.libraryPath ?? built.manifestPath); }
     } catch (message) { throw `Build step ${entry}: ${message}`; }
   }
   return merge(outputs, "\n");

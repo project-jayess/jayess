@@ -56,6 +56,8 @@ try {
             foreach ($node in $nodes) {
                 $name = $node.Current.Name
                 $type = $node.Current.ControlType
+                if ($type -eq [System.Windows.Automation.ControlType]::Button -and
+                    $name -in 'Start development', 'Stop development') { throw 'A removed development control is visible.' }
                 if ($paths.ContainsKey($name) -and $type -eq [System.Windows.Automation.ControlType]::Edit) { $fields[$name] = $node }
                 if ($name -eq 'Build native' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $build = $node }
                 if ($name -eq 'Transpile into Rust' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $transpile = $node }
@@ -72,11 +74,19 @@ try {
     }
     $build.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $program = Join-Path $destination "jayess_program-$version.exe"
-    for ($attempt = 0; $attempt -lt 180 -and !(Test-Path -LiteralPath $program); $attempt++) {
+    $showedProgress = $false
+    for ($attempt = 0; $attempt -lt 360 -and !(Test-Path -LiteralPath $program); $attempt++) {
         if ($app.HasExited) { throw 'The GUI exited during the build.' }
-        Start-Sleep -Seconds 1
+        if (!$showedProgress) {
+            $nodes = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+            foreach ($node in $nodes) {
+                if ($node.Current.Name -like '*Preparing main.js*') { $showedProgress = $true; break }
+            }
+        }
+        Start-Sleep -Milliseconds 500
     }
     if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "No executable produced at $program." }
+    if (!$showedProgress) { throw 'The compiler window did not show the active build step.' }
     $answer = & $program
     if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw 'The GUI-built program returned the wrong result.' }
     if (Test-Path -LiteralPath (Join-Path $destination 'jayess_program.exe')) {
@@ -88,6 +98,9 @@ try {
     Write-Output 'The packaged GUI built and ran the manual probe with Cargo, rustc, and Node.js off PATH.'
     $rust = Join-Path $work emitted
     $fields['Output directory'].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rust)
+    for ($attempt = 0; $attempt -lt 40 -and !$transpile.Current.IsEnabled; $attempt++) {
+        Start-Sleep -Milliseconds 250
+    }
     $transpile.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $cargoManifest = Join-Path $rust 'group-1/step-1/Cargo.toml'
     for ($attempt = 0; $attempt -lt 40 -and (!(Test-Path -LiteralPath $cargoManifest) -or !$create.Current.IsEnabled); $attempt++) {
@@ -105,7 +118,6 @@ try {
         throw 'The GUI did not create the named starter project.'
     }
     Write-Output 'The packaged GUI created a project from its embedded CEF boilerplate.'
-    & (Join-Path $PSScriptRoot 'gui-development.ps1') -Root $root -Fields $fields -Work $work
 } finally {
     if ($app -and !$app.HasExited) {
         if (!$app.CloseMainWindow() -or !$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }

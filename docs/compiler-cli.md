@@ -14,7 +14,6 @@ You can also pass the same arguments to the executable in the
 jayess src/main.js --out-dir temp/app
 jayess build ./package.json
 jayess ./package.json --emit-rust --out-dir temp/rust
-jayess dev ./package.json
 ```
 
 A native build writes its generated Cargo project and Cargo target files
@@ -41,10 +40,6 @@ use `jayess.outputDir` from `package.json` when set, and otherwise use
 `-o` paths resolve from the shell's working directory. In an array, each
 step can supply its own settings, including a relative output directory.
 [Build plan settings](project-settings.md#build-plan)
-
-Use `jayess dev package.json` to rebuild a manifest plan and restart its
-applications, or `jayess dev src/main.js` for one entry.
-[Native development mode](dev-mode.md)
 
 | Option | Effect |
 | --- | --- |

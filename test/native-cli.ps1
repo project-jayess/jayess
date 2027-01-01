@@ -45,12 +45,14 @@ try {
 }
 $help = (Invoke-Compiler @('-h')) -join "`n"
 if ($help -notlike 'Usage: jayess*') { throw 'Missing help.' }
+if ($help -match 'jayess dev\b|--include\b|--exclude\b') { throw 'Removed development options remain in help.' }
 Assert-Rejected @('--unknown') 'Unknown option'
 Assert-Rejected @('--out-dir=') 'requires a nonempty path'
 Assert-Rejected @('--package-json') 'requires a nonempty path'
 if (!$Gui) { Assert-Rejected @() 'Provide a Jayess entry file' }
 
 $entry = Join-Path $repository 'custom-test/native-compiler/main.js'
+Assert-Rejected @('dev', $entry) 'Provide one Jayess entry file or package.json'
 $first = Join-Path $work 'first output'
 $second = Join-Path $work second
 $manifest = Invoke-Compiler @('--emit-rust', "--out-dir=$first", '--', $entry)
