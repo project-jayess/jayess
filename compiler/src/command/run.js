@@ -17,12 +17,12 @@ export function runCommand() {
     const project = get(args(), 1) === "build";
     const command = parseArguments(development, project);
     if (command.action === "help") {
-      print("Usage: jayess <entry.js> [options]\n       jayess build [options]\n       jayess --entries '<JSON array>' [options]\n       jayess dev <entry.js> [options] [--include <dir>] [--exclude <dir>]\n       jayess boilerplate <template> [projectName] [dirpath]\n  -o, --out-dir <directory>\n  --package-json <path>\n  --output-name <stem>\n  --icon <image>\n  --toolchain <embedded|system|directory>\n  --versioned-output-dir | --no-versioned-output-dir\n  --versioned-artifacts | --no-versioned-artifacts\n  --emit-rust\n  -v, --version\n  -h, --help");
+      print("Usage: jayess <entry.js|package.json> [options]\n       jayess build [entry.js|package.json] [options]\n       jayess --entries '<JSON array>' [options]\n       jayess dev [entry.js|package.json] [options] [--include <dir>] [--exclude <dir>]\n       jayess boilerplate <template> [projectName] [dirpath]\n  -o, --out-dir <directory>\n  --package-json <path>\n  --output-name <stem>\n  --icon <image>\n  --toolchain <embedded|system|directory>\n  --versioned-output-dir | --no-versioned-output-dir\n  --versioned-artifacts | --no-versioned-artifacts\n  --emit-rust\n  -v, --version\n  -h, --help");
     } else if (command.action === "version") {
       print(compiler_version());
     } else if (development) {
       return runDevelopment(command);
-    } else if (project || command.entries !== "") {
+    } else if (command.entry === "" || command.entries !== "") {
       const entries = command.entries === "" ? null : parse(command.entries);
       if (command.entries !== "" && kind(entries) !== "array") { throw "--entries requires a JSON array"; }
       print(buildGroups(entries, command.output, command.options, command.emitRust));

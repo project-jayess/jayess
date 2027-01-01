@@ -18,7 +18,8 @@ the standalone CLI. [Run the GUI from a terminal](docs/compiler-gui.md#use-the-g
 Select **Documentation** in the compiler window to open the bundled guides
 and language reference offline.
 
-Use `jayess dev src/main.js` to run an app and rebuild it as you edit. Use
+Use `jayess dev package.json` for a project plan or `jayess dev src/main.js`
+for a single entry. Use
 `jayess:rino` for static sites with a browser preview and automatic reload.
 [Development mode](docs/dev-mode.md) · [Rino](docs/rino.md)
 

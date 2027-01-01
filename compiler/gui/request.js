@@ -2,6 +2,7 @@ import { asString, get, parse } from "jayess:json";
 import { compileFile, transpileFile } from "../src/standalone/project.js";
 import { boilerplateNames, createBoilerplate } from "../src/boilerplates/create.js";
 import { buildGroups } from "../src/command/build-groups.js";
+import { requestedPath } from "../src/standalone/project-settings.js";
 
 export function compilerRequest(job, payload) {
   if (job === "boilerplates") { return boilerplateNames(); }
@@ -19,10 +20,10 @@ export function compilerRequest(job, payload) {
 export function buildFromRequest(job, payload) {
   if (job !== "build" && job !== "emit-rust") { throw "Unknown compiler request"; }
   const request = parse(payload);
-  const entry = asString(get(request, "entry")) ?? "";
-  const output = asString(get(request, "output")) ?? "";
+  const entry = requestedPath(request, "entry");
+  const output = requestedPath(request, "output");
   if (entry === "") {
-    if ((asString(get(request, "packageJson")) ?? "") === "") { throw "Select an entry file or a project package.json"; }
+    if (requestedPath(request, "packageJson") === "") { throw "Select an entry file or a project package.json"; }
     return buildGroups(null, output, request, job === "emit-rust");
   }
   if (job === "emit-rust") {

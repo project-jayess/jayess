@@ -19,7 +19,6 @@ function appendGroup(groups, steps, emitRust, root) {
     if (kind(step) === "object") {
       const run = field(step, "run");
       if (run !== null && kind(run) !== "boolean") { throw "A build step's run setting must be a boolean"; }
-      if (emitRust && stringify(run) === "true") { throw "--emit-rust cannot execute a build step with run enabled"; }
     }
     const destination = stepOutputDirectory(root, step, index, !emitRust);
     for (const placed of outputs) {
@@ -41,10 +40,14 @@ export function planBuild(entries, options, emitRust) {
     manifest = pkg.filename;
     settings = pkg.settings;
     if (manifest === "" || !statSync(manifest).isFile) { throw "A project build requires package.json"; }
-    if (fromManifest) { definition = buildDefinition(pkg); }
+    if (fromManifest) {
+      definition = buildDefinition(pkg);
+      const entry = buildStepEntry(pkg.settings);
+      if (definition === null && entry !== "") { definition = parse(`[${stringify(entry)}]`); }
+    }
   }
   const root = realPathSync(manifest === "" ? resolve(".") : dirname(manifest));
-  if (definition === null || kind(definition) !== "array") { throw "Provide --entries JSON or a jayess build array in package.json"; }
+  if (definition === null || kind(definition) !== "array") { throw "Provide jayess.entry, a jayess build array in package.json, or --entries JSON"; }
   const list = items(definition);
   const groups = mutable([list]);
   pop(groups);

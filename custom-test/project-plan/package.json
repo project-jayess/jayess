@@ -1,0 +1,11 @@
+{
+  "name": "project-plan-probe",
+  "private": true,
+  "jayess": [
+    [
+      { "entry": "src/render.js", "outputName": "render-page", "run": true },
+      { "entry": "src/main.js", "outputName": "webgui-plan" }
+    ],
+    [{ "entry": "src/worker.js", "outputName": "plan-worker" }]
+  ]
+}

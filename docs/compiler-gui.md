@@ -46,13 +46,14 @@ and optionally select a fresh output directory. Leave **Output directory**
 blank to use `jayess.outputDir` or the default beside the manifest. Native
 artifacts go to `dist/` and the Cargo workspace goes under `build/`.
 **Transpile into Rust** defaults to `build/`. The result shows the artifact
-path or the compiler diagnostic. Builds run synchronously
-through the CEF request bridge.
+path or the compiler diagnostic. Builds and Rust emission run in a worker
+process so the compiler window stays responsive.
 
-For a [build plan](project-settings.md#build-plan), leave **Entry file**
-blank and select the project's `package.json`. **Build native** runs the
-`jayess` array and lists its artifact paths. The form's compiler overrides
-apply to each step in the plan.
+For a [build plan](project-settings.md#build-plan), choose `package.json`
+in **Package manifest** and leave **Entry file** blank. **Build native**
+runs the plan and lists the artifacts. **Transpile into Rust** writes the
+plan’s Cargo projects and runs any build prerequisites needed by later steps.
+The form’s compiler overrides apply to each step.
 
 | GUI option | CLI equivalent |
 | --- | --- |
@@ -86,14 +87,16 @@ The GUI build renders those Markdown files into bundled HTML with
 
 ## Run in development mode
 
-Select the entry file and an output directory, then select **Start
-development**. The compiler watches the project and starts its executable.
-After a successful rebuild, it restarts the app. A failed build keeps the
-last working app running. The development log displays build diagnostics,
+Choose an **Entry file** for one app, or choose a **Package manifest** and
+leave **Entry file** blank to run the project plan. Select **Start
+development**. The compiler watches the project, runs build helpers, and
+starts the resulting apps. After a successful rebuild, it restarts the
+apps. A failed build keeps the last working apps running. The development log displays build diagnostics,
 application output, and the paths to the generated Rust for each successful
 revision. The selected compiler options apply to each build.
-Development creates a fresh session directory inside the selected output
-directory. Use the terminal `dev` command for apps that read from standard input.
+Development creates a fresh session directory under the project’s
+`temp/` directory or the selected output directory. Use the terminal
+`dev` command for apps that read from standard input.
 
 Select **Stop development** to stop the app and watcher. Closing the compiler
 window also stops the session. A build already underway can finish writing

@@ -47,7 +47,7 @@ try {
     if ($LASTEXITCODE -ne 1 -or (Test-Path 'overlap')) { throw 'Overlapping step output directories were accepted.' }
 } finally { Pop-Location }
 $output = Join-Path $work.FullName 'native'
-$artifacts = & $exe build --package-json "$project/package.json" --toolchain $Toolchain -o $output
+$artifacts = & $exe build "$project/package.json" --toolchain $Toolchain -o $output
 if ($LASTEXITCODE -ne 0 -or $artifacts.Count -ne 3) { throw 'The native build plan did not produce three artifacts.' }
 $helper = $artifacts[0]
 if ($helper.StartsWith('\\?\')) { $helper = $helper.Substring(4) }

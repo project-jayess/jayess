@@ -10,7 +10,8 @@ export function buildDefinition(pkg) {
 
 export function buildStepEntry(step) {
   if (step === null) { return ""; }
-  return asString(kind(step) === "object" ? get(step, "entry") : step) ?? "";
+  const entry = kind(step) === "object" ? get(step, "entry") : step;
+  return entry === null ? "" : asString(entry) ?? "";
 }
 
 function mergeSettings(settings, step) {

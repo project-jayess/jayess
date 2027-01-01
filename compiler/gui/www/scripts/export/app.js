@@ -25,7 +25,8 @@ export async function request(job, payload, pending, receive, status = result) {
   status.dataset.error = "false";
   status.textContent = pending;
   try {
-    const reply = await window.jayess.request(job, payload);
+    const reply = job === "build" || job === "emit-rust"
+      ? await runBuild(job, payload) : await window.jayess.request(job, payload);
     receive(reply);
   } catch (error) {
     status.dataset.error = "true";
@@ -33,6 +34,16 @@ export async function request(job, payload, pending, receive, status = result) {
   } finally {
     for (const button of buttons) button.disabled = false;
   }
+}
+
+async function runBuild(job, payload) {
+  let reply = JSON.parse(await window.jayess.request(job, payload));
+  while (reply.state === "running") {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    reply = JSON.parse(await window.jayess.request("build-status", ""));
+  }
+  if (reply.state !== "finished") throw new Error(reply.text || "The compiler build stopped.");
+  return reply.text;
 }
 
 for (const button of form.querySelectorAll("[data-picker]")) {
@@ -59,7 +70,6 @@ form.addEventListener("submit", (event) => {
     if (value) options[name] = value === "true";
   }
   if (job === "dev-start") {
-    if (options.output === "") options.output = "build";
     startDevelopment(options);
     return;
   }

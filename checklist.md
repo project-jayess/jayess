@@ -4,6 +4,8 @@
 
 ### Native Jayess compiler
 
+- [x] Verify that Windows CLI and GUI builds, Rust emission, and development mode accept a package manifest and run asset prerequisites in order. [Build plans](docs/project-settings.md#build-plan)
+
 - [x] Verify `lib:` imports, scalar C ABI calls, and library staging in the Windows and Linux x64 CLI and GUI distributions. [Native library imports](docs/native-libraries.md)
 
 - [x] Verify that Rino bundles installed frontend packages for browser module scripts and reloads the preview after dependency edits. [Rino frontend packages](docs/rino.md#import-installed-frontend-packages)
@@ -28,6 +30,7 @@
 - [x] Embed the root package version at compiler build time so `jayess --version` matches the staged release filename. [Release workflow](docs/native-release.md#build-and-verify)
 - [x] Verify the 0.5.0 Windows and Linux x64 CLI executables and extracted GUI ZIPs. Exercise native builds, shared-library ABI calls, and project creation. [Testing built executables](docs/testing-built-executables.md)
 - [x] Stage the 0.6.0 Windows x64 CLI and GUI releases. Verify the command-line and Windows file versions and run native builds with the embedded toolchain.
+- [x] Stage the 0.7.0 Windows x64 CLI and GUI releases and verify the reported versions, Windows metadata, GUI archive, and embedded toolchain.
 
 - [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
 - [x] Build stage 1 rustc, the standard library, and Cargo from the pinned upstream sources in a separate checkout. Repeat the native corpus with the locally built toolchain.

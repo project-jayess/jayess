@@ -1,5 +1,6 @@
 mod snapshot;
 mod gui_session;
+mod gui_build;
 
 use std::{
     fs, io,
@@ -12,8 +13,9 @@ use std::{
 
 pub use snapshot::dev_snapshot;
 pub use gui_session::{dev_session_start, dev_session_status, dev_session_stop, dev_worker_request};
+pub use gui_build::{gui_build_start, gui_build_status};
 
-static CHILD: Mutex<Option<Child>> = Mutex::new(None);
+static CHILDREN: Mutex<Vec<Child>> = Mutex::new(Vec::new());
 static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 static GUI_WORKER: AtomicBool = AtomicBool::new(false);
 
@@ -33,32 +35,39 @@ pub fn dev_prepare(output: &str) -> String {
     }
 }
 
-pub fn dev_start(executable: &str, directory: &str) -> String {
-    let mut child = CHILD.lock().unwrap();
+pub fn dev_start(executables: &str, directory: &str) -> String {
+    let executables: Vec<String> = match serde_json::from_str(executables) {
+        Ok(paths) => paths,
+        Err(error) => return error.to_string(),
+    };
+    let mut children = CHILDREN.lock().unwrap();
     if INTERRUPTED.load(Ordering::Relaxed) { return String::new(); }
-    stop_child(child.take());
-    let mut command = Command::new(executable);
-    command.current_dir(directory);
-    if GUI_WORKER.load(Ordering::Relaxed) {
-        command.stdin(Stdio::null());
-        gui_session::hide_console(&mut command);
-    }
-    match command.spawn() {
-        Ok(process) => {
-            *child = Some(process);
-            String::new()
+    stop_children(&mut children);
+    for executable in executables {
+        let mut command = Command::new(&executable);
+        command.current_dir(directory);
+        if GUI_WORKER.load(Ordering::Relaxed) {
+            command.stdin(Stdio::null());
+            gui_session::hide_console(&mut command);
         }
-        Err(error) => error.to_string(),
+        match command.spawn() {
+            Ok(process) => children.push(process),
+            Err(error) => {
+                stop_children(&mut children);
+                return format!("{executable}: {error}");
+            }
+        }
     }
+    String::new()
 }
 
 pub fn dev_stop() -> i32 {
-    stop_child(CHILD.lock().unwrap().take());
+    stop_children(&mut CHILDREN.lock().unwrap());
     0
 }
 
-fn stop_child(child: Option<Child>) {
-    if let Some(mut child) = child {
+fn stop_children(children: &mut Vec<Child>) {
+    for mut child in children.drain(..) {
         if !matches!(child.try_wait(), Ok(Some(_))) {
             let _ = child.kill();
             let _ = child.wait();

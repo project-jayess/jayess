@@ -8,13 +8,18 @@ $exe = (Resolve-Path -LiteralPath $Executable).Path
 $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
 $work = (New-Item -ItemType Directory -Force -Path (Join-Path $repo "temp/gv-$id")).FullName
 $destination = Join-Path $work out
+$version = (Get-Content -Raw -LiteralPath (Join-Path $repo package.json) | ConvertFrom-Json).version
+$package = Join-Path $work package.json
+Copy-Item -LiteralPath (Join-Path $repo 'custom-test/native-compiler/main.js') -Destination $work
+@{ name = 'gui-probe'; version = $version; jayess = @('main.js') } |
+    ConvertTo-Json -Compress | Set-Content -LiteralPath $package
 $paths = @{
-    'Entry file' = Join-Path $repo 'custom-test/native-compiler/main.js'
+    'Entry file' = ''
+    'Package manifest' = $package
     'Output directory' = $destination
     'Project name' = 'gui-starter'
     'Parent directory' = $work
 }
-$version = (Get-Content -Raw -LiteralPath (Join-Path $repo package.json) | ConvertFrom-Json).version
 $original = @{ Path = $env:Path; RUSTC = $env:RUSTC; CARGO_HOME = $env:CARGO_HOME; JAYESS_TOOLCHAIN_CACHE = $env:JAYESS_TOOLCHAIN_CACHE }
 $launcher = $null
 $app = $null
@@ -31,6 +36,7 @@ try {
     $launcher = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
     $fields = @{}
     $build = $null
+    $transpile = $null
     $create = $null
     for ($attempt = 0; $attempt -lt 45; $attempt++) {
         if ($launcher.HasExited) { throw "The GUI launcher exited with status $($launcher.ExitCode)." }
@@ -52,13 +58,14 @@ try {
                 $type = $node.Current.ControlType
                 if ($paths.ContainsKey($name) -and $type -eq [System.Windows.Automation.ControlType]::Edit) { $fields[$name] = $node }
                 if ($name -eq 'Build native' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $build = $node }
+                if ($name -eq 'Transpile into Rust' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $transpile = $node }
                 if ($name -eq 'Create project' -and $type -eq [System.Windows.Automation.ControlType]::Button) { $create = $node }
             }
-            if ($build -and $create -and $fields.Count -eq $paths.Count) { break }
+            if ($build -and $transpile -and $create -and $fields.Count -eq $paths.Count) { break }
         }
         Start-Sleep -Milliseconds 400
     }
-    if (!$build -or !$create -or $fields.Count -ne $paths.Count) { throw 'The compiler window is missing its build or project controls.' }
+    if (!$build -or !$transpile -or !$create -or $fields.Count -ne $paths.Count) { throw 'The compiler window is missing its build or project controls.' }
     & (Join-Path $PSScriptRoot 'gui-documentation.ps1') -CompilerWindow $root -DesktopProcessId $app.Id
     foreach ($item in $paths.GetEnumerator()) {
         $fields[$item.Key].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($item.Value)
@@ -79,6 +86,14 @@ try {
         throw 'The GUI did not initialize its embedded toolchain.'
     }
     Write-Output 'The packaged GUI built and ran the manual probe with Cargo, rustc, and Node.js off PATH.'
+    $rust = Join-Path $work emitted
+    $fields['Output directory'].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($rust)
+    $transpile.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    $cargoManifest = Join-Path $rust 'group-1/step-1/Cargo.toml'
+    for ($attempt = 0; $attempt -lt 40 -and (!(Test-Path -LiteralPath $cargoManifest) -or !$create.Current.IsEnabled); $attempt++) {
+        Start-Sleep -Milliseconds 250
+    }
+    if (!(Test-Path -LiteralPath $cargoManifest)) { throw 'The GUI did not transpile the selected package plan.' }
     $create.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $manifest = Join-Path $work 'gui-starter/package.json'
     $site = Join-Path $work 'gui-starter/src/www/index.html'

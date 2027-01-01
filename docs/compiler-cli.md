@@ -12,18 +12,23 @@ You can also pass the same arguments to the executable in the
 
 ```sh
 jayess src/main.js --out-dir temp/app
-jayess src/main.js --emit-rust --out-dir temp/rust
+jayess build ./package.json
+jayess ./package.json --emit-rust --out-dir temp/rust
+jayess dev ./package.json
 ```
 
 A native build writes its generated Cargo project and Cargo target files
 under `build/` next to the selected artifact directory. It prints the path
 to the deliverable in `dist/` by default. Rust emission prints the
-generated `Cargo.toml` path, defaults to `build/`, and skips Cargo.
+generated `Cargo.toml` path and defaults to `build/`. It invokes Cargo only
+when a project plan declares a runnable prerequisite.
 Use a new or empty output directory.
 Diagnostics go to stderr and failed commands exit with status 1.
 
-Use `jayess build -o dist/app` to run the `jayess` array in the
-project manifest, or supply a plan with `--entries`.
+Use `jayess build` to discover the project manifest from the working
+directory, pass `package.json` to choose the project, or supply a plan with
+`--entries`. `jayess --package-json <path>` also selects a project plan.
+A Jayess source path selects a single entry.
 
 ```sh
 jayess --entries '["src/first.js", "src/second.js"]' -o dist/ordered
@@ -37,8 +42,9 @@ use `jayess.outputDir` from `package.json` when set, and otherwise use
 step can supply its own settings, including a relative output directory.
 [Build plan settings](project-settings.md#build-plan)
 
-Use `jayess dev src/main.js` to run an application and rebuild it after
-source changes. [Native development mode](dev-mode.md)
+Use `jayess dev package.json` to rebuild a manifest plan and restart its
+applications, or `jayess dev src/main.js` for one entry.
+[Native development mode](dev-mode.md)
 
 | Option | Effect |
 | --- | --- |

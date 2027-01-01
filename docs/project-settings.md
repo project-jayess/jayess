@@ -36,9 +36,10 @@ package manifest, icon, artifact name, version controls, and toolchain.
 
 ## Build plan
 
-Set `jayess` to an array of steps and run `jayess build` from the project
-root. Each step has an `entry` and can set its own compiler options. This
-plan builds and runs a frontend generator before compiling the application.
+Set `jayess` to an array of steps and run `jayess build ./package.json` to
+build the project. A settings object with `jayess.entry` selects one entry.
+Each array step can set its own compiler options. This plan builds and
+runs a frontend generator before compiling the application.
 
 ```json
 {
@@ -79,9 +80,13 @@ project root. Its `JAYESS_BUILD_DIR` environment variable points to the
 group's `generated/` directory. For CEF and WebGUI `loadDir`, paths relative
 to the project also look in this directory. A renderer that writes `www/`
 there can use `loadDir("../www")` from `src/main.js`. A runnable build
-helper that has a later step in its group stays in `build/`. `--emit-rust`
-supports plans consisting entirely of compile steps and writes their
-`group-N/step-N/` Cargo projects to the Rust output directory.
+helper that has a later step in its group stays in `build/`.
+`--emit-rust` writes Cargo projects for the plan. It compiles and runs
+any `run: true` step followed by another step in the same group, so the
+later step can package its generated files. For plans with only source
+emission steps, the compiler can write the projects without invoking Cargo.
+`jayess dev package.json` reruns the plan before restarting the executable
+steps that omit `run: true`.
 [Build a Rino starter](boilerplates.md#build-a-rino-starter)
 
 ## Output directory

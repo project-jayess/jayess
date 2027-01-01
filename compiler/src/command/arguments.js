@@ -2,6 +2,8 @@ import { indexOf, slice, startsWith } from "jayess:string";
 import { args } from "jayess:system";
 import { join, length, mutable, push } from "jayess:array";
 import { parse, stringify } from "jayess:json";
+import { isPackageInput, withPackageInput } from "./build-input.js";
+import { requestedPath } from "../standalone/project-settings.js";
 
 function pathKey(name) {
   if (name === "--package-json") { return "packageJson"; }
@@ -17,7 +19,7 @@ function isPathOption(name) {
 
 export function parseArguments(development = false, project = false) {
   var entry = "";
-  var output = development ? "temp" : "";
+  var output = "";
   const settings = mutable([""]);
   var emitRust = false;
   var positionalOnly = false;
@@ -101,19 +103,26 @@ export function parseArguments(development = false, project = false) {
       }
     }
     if (entry !== "" || arg === "") {
-      throw "Provide one Jayess entry file";
+      throw "Provide one Jayess entry file or package.json";
     }
     entry = arg;
   }
   if (pathOption !== "") {
     throw `${pathOption} requires a nonempty path`;
   }
+  var options = parse(`{${slice(join(settings, ","), 1)}}`);
+  if (isPackageInput(entry)) {
+    if (entries !== "") { throw "Use a package build plan or --entries"; }
+    options = withPackageInput(entry, options);
+    entry = "";
+  }
   if (action === "build") {
-    if ((project || entries !== "") && entry !== "") { throw "Use an entry file or a build plan"; }
-    if (!project && entries === "" && entry === "") { throw "Provide a Jayess entry file, use build, or supply --entries"; }
+    if (entries !== "" && entry !== "") { throw "Use an entry file or a build plan"; }
+    if (!project && !development && entries === "" && entry === "" && requestedPath(options, "packageJson") === "") {
+      throw "Provide a Jayess entry file or package.json, use build, or supply --entries";
+    }
   }
   if (development && emitRust) { throw "Development mode builds an executable and cannot use --emit-rust"; }
-  const options = parse(`{${slice(join(settings, ","), 1)}}`);
   const watchInclude = length(include) === 1 ? "" : `[${slice(join(include, ","), 1)}]`;
   const watchExclude = length(exclude) === 1 ? "" : `[${slice(join(exclude, ","), 1)}]`;
   return { entry, output, options, emitRust, action, watchInclude, watchExclude, entries };

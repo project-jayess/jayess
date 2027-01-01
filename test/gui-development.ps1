@@ -3,6 +3,10 @@ param($Root, $Fields, [string] $Work)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Copy-Item (Join-Path $repo 'custom-test/dev') $Work -Recurse
+$manifest = Join-Path $Work 'dev/package.json'
+$package = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json -AsHashtable
+$package.jayess['entry'] = 'src/main.js'
+$package | ConvertTo-Json -Depth 5 -Compress | Set-Content -LiteralPath $manifest
 $entry = Join-Path $Work 'dev/src/main.js'
 $heartbeat = Join-Path $Work 'dev/heartbeat.txt'
 $output = Join-Path $Work 'development'
@@ -29,7 +33,8 @@ function Wait-Heartbeat([string] $message) {
     throw "The development application did not report '$message'."
 }
 
-$Fields['Entry file'].GetCurrentPattern($value).SetValue($entry)
+$Fields['Entry file'].GetCurrentPattern($value).SetValue('')
+$Fields['Package manifest'].GetCurrentPattern($value).SetValue($manifest)
 $Fields['Output directory'].GetCurrentPattern($value).SetValue($output)
 (Wait-Button 'Start development').GetCurrentPattern($invoke).Invoke()
 Wait-Heartbeat 'Development probe'

@@ -1,22 +1,29 @@
 # Native development mode
 
-Run `jayess dev` with an application’s Jayess entry file.
+Run `jayess dev` with a project manifest or an application’s Jayess entry file.
 
 ```sh
+jayess dev ./package.json
 jayess dev src/main.js
 ```
 
-The compiler builds immediately and starts the executable with the project
-directory as its working directory. Editing, adding, or removing watched
-files triggers another build. After a successful build, the runner stops the
-previous process and starts the new executable. A failed build leaves the
-last working process running. Press Ctrl+C to stop the runner and its child.
-Restarts reset the application's runtime state.
+With a manifest, Jayess builds the configured steps and runs `run: true`
+helpers before starting the project’s executable steps. Pass
+`--package-json <path>` or run `jayess dev` from the project directory to
+select the manifest as well. A source path builds one entry.
+
+Applications start with the project directory as their working directory.
+Editing, adding, or removing watched files triggers another build. After a
+successful build, the runner replaces the previous application processes.
+A failed build leaves the last working processes running. Press Ctrl+C to
+stop the runner and its apps. Restarts reset application runtime state.
 
 The command prints the generated Rust entry path and executable path on each
 successful build. Open that source to inspect a revision, or compare the
-`src/main.rs` files of two revisions. Build output stays in `temp/dev-*` by
-default. Ordinary builds share a Cargo target cache for the session. CEF
+`src/main.rs` files of two revisions. Build output stays in `temp/dev-*`
+under the project directory by default. Ordinary single-entry builds share
+a Cargo target cache for the session. Package plans keep each revision’s
+workspaces and artifacts separate. CEF
 builds and builds that generate desktop icon resources keep their target
 files in each revision. Use `--out-dir` to choose the session’s parent folder.
 The usual build options apply, including `--toolchain`. The embedded Rust
