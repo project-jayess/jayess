@@ -1,3 +1,5 @@
+import { hideCargoProgress, renderCargoProgress, showCargoProgress } from "../build-progress.js";
+
 const form = document.querySelector("form");
 const entry = document.querySelector("#entry");
 const output = document.querySelector("#output");
@@ -22,11 +24,13 @@ export async function request(job, payload, pending, receive, status = result) {
   status.hidden = false;
   status.dataset.error = "false";
   status.textContent = pending;
+  if (status === result) hideCargoProgress();
   try {
     const reply = job === "build" || job === "emit-rust"
       ? await runBuild(job, payload, status, pending) : await window.jayess.request(job, payload);
     receive(reply);
   } catch (error) {
+    if (status === result) hideCargoProgress();
     status.dataset.error = "true";
     status.textContent = error?.message ?? String(error);
   } finally {
@@ -36,16 +40,19 @@ export async function request(job, payload, pending, receive, status = result) {
 
 async function runBuild(job, payload, status, pending) {
   const started = Date.now();
+  if (job === "build") showCargoProgress(null);
   let reply = JSON.parse(await window.jayess.request(job, payload));
   while (reply.state === "running") {
     const elapsed = Math.floor((Date.now() - started) / 1000);
     const heading = `${pending} (${elapsed}s)`;
-    status.textContent = reply.text ? `${heading}\n\n${reply.text}` : heading;
+    const log = renderCargoProgress(reply.text);
+    status.textContent = log ? `${heading}\n\n${log}` : heading;
     status.scrollTop = status.scrollHeight;
     await new Promise(resolve => setTimeout(resolve, 300));
     reply = JSON.parse(await window.jayess.request("build-status", ""));
   }
-  if (reply.state !== "finished") throw new Error(reply.text || "The compiler build stopped.");
+  if (reply.state !== "finished") throw new Error(renderCargoProgress(reply.text) || "The compiler build stopped.");
+  if (job === "build") showCargoProgress(100);
   return reply.text;
 }
 

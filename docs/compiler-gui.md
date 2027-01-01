@@ -50,6 +50,9 @@ path or the compiler diagnostic. While a build runs, the result shows elapsed
 time, the active package step, and recent Cargo output. A first CEF build can
 take several minutes while Cargo compiles its dependencies. Builds and Rust
 emission run in a worker process so the compiler window stays responsive.
+The progress bar counts completed Cargo work units for the current entry
+and reaches 100% when Cargo finishes that entry successfully.
+The log shows Rust errors with source locations and omits rustc warnings.
 
 For a [build plan](project-settings.md#build-plan), choose `package.json`
 in **Package manifest** and leave **Entry file** blank. **Build native**

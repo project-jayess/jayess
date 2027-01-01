@@ -33,6 +33,7 @@
 - [x] Stage the 0.7.0 Windows x64 CLI and GUI releases and verify the reported versions, Windows metadata, GUI archive, and embedded toolchain.
 - [x] Stage the 0.8.0 Windows x64 CLI and GUI releases. Verify version reporting, live GUI build progress, and native builds with the embedded toolchain.
 - [x] Stage the 0.8.0 Linux x64 CLI and GUI releases. Verify version reporting and native builds in the Linux guest.
+- [x] Stage and verify the 0.9.0 CLI and GUI releases for Windows and Linux x64, including Cargo progress and native builds.
 - [x] Clear generated manual probe outputs and document how to keep future fixture builds under `temp/`. [Generated test output](docs/testing-built-executables.md#generated-test-output)
 
 - [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
@@ -51,6 +52,9 @@
 - [x] Generate the CEF compiler GUI project with a local page, native path pickers, and native build and Rust emission requests.
 - [x] Run the GUI request handler against the manual fixture and verify the generated Cargo project and native program result.
 - [x] Show elapsed time, package steps, and Cargo output during GUI builds. Verify live progress in the packaged Windows compiler.
+- [x] Show CLI build progress on stderr and verify that grouped builds keep artifact paths on stdout. [CLI builds](docs/compiler-cli.md)
+- [x] Show Cargo compilation percentages in the CLI and GUI and verify both Windows executables.
+- [x] Hide rustc warnings from native build logs and verify that rendered Rust errors remain visible.
 - [x] Package the Windows CEF compiler GUI under `dist/jayess-gui-<version>-windows-x64/` and verify window and renderer startup.
 - [x] Build and stage the Linux x64 CEF compiler under `dist/jayess-gui-<version>-linux-x64/`. Verify that the installed GUI builds and runs the native probe on Ubuntu under Xvfb. [Linux CEF GUI test](docs/testing-built-executables.md#linux-cef-gui)
 - [x] Submit a Transpile into Rust request through the packaged CEF window and verify the resulting Cargo manifest.

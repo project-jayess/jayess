@@ -22,7 +22,13 @@ to the deliverable in `dist/` by default. Rust emission prints the
 generated `Cargo.toml` path and defaults to `build/`. It invokes Cargo only
 when a project plan declares a runnable prerequisite.
 Use a new or empty output directory.
-Diagnostics go to stderr and failed commands exit with status 1.
+Build progress and diagnostics go to stderr. Native builds show each entry
+being prepared, Cargo's compilation messages, and when a build prerequisite
+runs. The progress bar counts completed Cargo work units for the current
+entry. A slow dependency can hold it at one percentage for a while. Stdout
+contains the artifact paths so shell scripts can capture them.
+Jayess hides rustc warnings during native builds and displays Rust errors
+with their source locations. Failed commands exit with status 1.
 
 Use `jayess build` to discover the project manifest from the working
 directory, pass `package.json` to choose the project, or supply a plan with

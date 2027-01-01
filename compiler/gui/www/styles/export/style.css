@@ -37,3 +37,4 @@ p { color: #b4c0d2; margin: -8px 0 18px; }
 pre { min-height: 60px; margin: 0; padding: 14px; background: #172233; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre[data-error="true"] { color: #ffb8b9; }
 #result { max-height: 20rem; overflow-y: auto; }
+#cargo-progress { width: 100%; accent-color: #8fd9ff; margin-bottom: 12px; }

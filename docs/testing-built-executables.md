@@ -25,6 +25,7 @@ Keep its source, manifest, and lockfile. If you remove the Vue fixture's
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 $compiler = "./dist/jayess-$version-windows-x64.exe"
 ./test/native-cli.ps1 -Compiler $compiler
+./test/cargo-diagnostics.ps1 -Compiler $compiler
 ./test/boilerplates.ps1 -Compiler $compiler
 ./test/build-groups.ps1 -Compiler $compiler
 ./test/cli-output-options.ps1 -Compiler $compiler

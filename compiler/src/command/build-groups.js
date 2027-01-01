@@ -11,7 +11,7 @@ import { selectedOutputDirectory } from "../standalone/output-settings.js";
 import { createBuildWorkspace } from "../standalone/build-workspace.js";
 import { distributions } from "./build-distribution.js";
 import { runGroup } from "./build-group.js";
-import { collectBuildProcess } from "../standalone/build-progress.js";
+import { buildProgress, collectBuildProcess } from "../standalone/build-progress.js";
 
 export function buildGroups(entries, output, options, emitRust) {
   const plan = planBuild(entries, options, emitRust);
@@ -70,6 +70,7 @@ function groupDirectory(workspace, index, emitRust) {
 }
 
 function startGroup(plan, workspace, steps, settings, emitRust, index, distribution) {
+  buildProgress(`Starting build group ${index}…`);
   const executable = get(args(), 0) ?? "";
   const destination = groupDirectory(workspace, index, emitRust);
   const request = `{"root":${stringify(plan.root)},"manifest":${stringify(plan.manifest)},"directory":${stringify(destination)},"steps":${steps},"settings":${settings},"emitRust":${emitRust},"distribution":${distribution}}`;

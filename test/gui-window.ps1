@@ -68,6 +68,11 @@ try {
         Start-Sleep -Milliseconds 400
     }
     if (!$build -or !$transpile -or !$create -or $fields.Count -ne $paths.Count) { throw 'The compiler window is missing its build or project controls.' }
+    $manifestTop = $fields['Package manifest'].Current.BoundingRectangle.Top
+    if ($manifestTop -le $fields['Entry file'].Current.BoundingRectangle.Top -or
+        $manifestTop -ge $fields['Output directory'].Current.BoundingRectangle.Top) {
+        throw 'Package manifest should appear immediately below Entry file and above Output directory.'
+    }
     & (Join-Path $PSScriptRoot 'gui-documentation.ps1') -CompilerWindow $root -DesktopProcessId $app.Id
     foreach ($item in $paths.GetEnumerator()) {
         $fields[$item.Key].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($item.Value)
@@ -87,6 +92,13 @@ try {
     }
     if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "No executable produced at $program." }
     if (!$showedProgress) { throw 'The compiler window did not show the active build step.' }
+    for ($attempt = 0; $attempt -lt 20 -and !$build.Current.IsEnabled; $attempt++) {
+        Start-Sleep -Milliseconds 250
+    }
+    $nodes = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
+    if (!($nodes | Where-Object { $_.Current.Name -eq 'Cargo compilation 100%' })) {
+        throw 'The compiler window did not show a completed Cargo progress bar.'
+    }
     $answer = & $program
     if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw 'The GUI-built program returned the wrong result.' }
     if (Test-Path -LiteralPath (Join-Path $destination 'jayess_program.exe')) {

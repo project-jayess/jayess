@@ -4,6 +4,7 @@ import { asString, items, kind, parse, get } from "jayess:json";
 import { join, parse as parsePath } from "jayess:path";
 import { endsWith, split, startsWith } from "jayess:string";
 import { runCargo } from "./toolchain.js";
+import { cargoFailureMessages } from "./cargo-diagnostics.js";
 import { copySync } from "jayess:stream";
 import { platform } from "jayess:os";
 import { stringField } from "./json-fields.js";
@@ -89,12 +90,12 @@ export function buildArtifact(project, root, version, icon, library, cef, name, 
   const bootstrap = cef && platform() === "windows";
   const target = join(externalPath(root), "target");
   const options = mutable(["build", "--manifest-path", externalPath(project.manifestPath),
-    "--target-dir", target, "--message-format=json-render-diagnostics"]);
+    "--target-dir", target, "--message-format=json"]);
   if (bootstrap) { push(options, "--lib"); }
   else if (cef) { push(options, "--bin"); push(options, "jayess_program"); }
   if (macBundle) { push(options, "--bin"); push(options, cefBundleBinary); }
   const output = runCargo(toolchain, options);
-  if (output.exitCode !== 0) { throw textJoin(["Cargo build failed\n", output.stderr], ""); }
+  if (output.exitCode !== 0) { throw cargoFailureMessages(output.stdout, output.stderr); }
   const found = artifactPath(output.stdout, project.entryPath, library || bootstrap);
   const scriptOutput = icon || bootstrap || macBundle ? buildScriptOutput(output.stdout, found.packageId) : "";
   if (macBundle) {

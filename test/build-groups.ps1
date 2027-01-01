@@ -47,8 +47,18 @@ try {
     if ($LASTEXITCODE -ne 1 -or (Test-Path 'overlap')) { throw 'Overlapping step output directories were accepted.' }
 } finally { Pop-Location }
 $output = Join-Path $work.FullName 'native'
-$artifacts = & $exe build "$project/package.json" --toolchain $Toolchain -o $output
+$progress = Join-Path $work.FullName 'progress.log'
+$artifacts = & $exe build "$project/package.json" --toolchain $Toolchain -o $output 2> $progress
 if ($LASTEXITCODE -ne 0 -or $artifacts.Count -ne 3) { throw 'The native build plan did not produce three artifacts.' }
+foreach ($message in 'Starting build group 2', 'Preparing meet.js', 'Running meet.js', 'Compiling jayess_program') {
+    if (!(Select-String -LiteralPath $progress -SimpleMatch $message -Quiet)) {
+        throw "The build progress log omitted '$message'."
+    }
+}
+if (!(Select-String -LiteralPath $progress -Pattern '^Cargo \[[=-]+\] \d{1,2}%$' -Quiet) -or
+    !(Select-String -LiteralPath $progress -Pattern '^Cargo \[=+\] 100%$' -Quiet)) {
+    throw 'The native build did not report intermediate and complete Cargo progress.'
+}
 $helper = $artifacts[0]
 if ($helper.StartsWith('\\?\')) { $helper = $helper.Substring(4) }
 $build = Split-Path (Split-Path (Split-Path (Split-Path $helper -Parent) -Parent) -Parent) -Parent

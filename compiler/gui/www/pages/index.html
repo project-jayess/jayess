@@ -13,6 +13,10 @@
     <component rino-import="header" />
     <component rino-import="build-form" />
     <h2 id="result-label">Result</h2>
+    <div id="build-progress" hidden>
+      <label for="cargo-progress" id="cargo-progress-label">Cargo compilation</label>
+      <progress id="cargo-progress" max="100"></progress>
+    </div>
     <pre id="result" role="status" aria-labelledby="result-label">Ready</pre>
     <component rino-import="create-project" />
   </main>

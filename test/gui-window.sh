@@ -29,7 +29,7 @@ JAYESS_CEF_SOFTWARE=1 JAYESS_TOOLCHAIN_CACHE="$work/toolchain" CARGO_HOME="$work
   sleep 2
   xdotool windowfocus --sync "$window" mousemove --window "$window" 150 175 click 1
   xdotool type --clearmodifiers "$fixture"
-  xdotool key --clearmodifiers Tab Tab ctrl+a
+  xdotool key --clearmodifiers Tab Tab Tab Tab ctrl+a
   xdotool type --clearmodifiers "$output"
   xdotool key --clearmodifiers Return
   for ((attempt=0; attempt<180; attempt++)); do
