@@ -7,21 +7,44 @@ templates. [Starter projects](boilerplates.md)
 Use the executable for your platform from a Jayess release or build it
 from the [source checkout](../README.md#build-the-compiler). The examples
 assume it is available as `jayess` on PATH.
+You can also pass the same arguments to the executable in the
+[GUI bundle](compiler-gui.md#use-the-gui-executable-from-a-terminal).
 
 ```sh
 jayess src/main.js --out-dir temp/app
 jayess src/main.js --emit-rust --out-dir temp/rust
 ```
 
-A native build prints the path to the executable or shared library.
-Rust emission prints the generated `Cargo.toml` path and does not
-start Cargo. Use a new or empty generated project directory.
+A native build writes its generated Cargo project and Cargo target files
+under `build/` next to the selected artifact directory. It prints the path
+to the deliverable in `dist/` by default. Rust emission prints the
+generated `Cargo.toml` path, defaults to `build/`, and skips Cargo.
+Use a new or empty output directory.
 Diagnostics go to stderr and failed commands exit with status 1.
+
+Use `jayess build -o dist/app` to run the `jayess` array in the
+project manifest, or supply a plan with `--entries`.
+
+```sh
+jayess --entries '["src/first.js", "src/second.js"]' -o dist/ordered
+jayess --entries '[["src/first.js", "src/second.js"], ["src/other.js"]]' -o dist/grouped
+```
+
+The command prints an artifact path for each step in plan order. Native builds
+use `jayess.outputDir` from `package.json` when set, and otherwise use
+`dist/` beside the manifest. An explicit `-o` overrides both. Relative
+`-o` paths resolve from the shell's working directory. In an array, each
+step can supply its own settings, including a relative output directory.
+[Build plan settings](project-settings.md#build-plan)
+
+Use `jayess dev src/main.js` to run an application and rebuild it after
+source changes. [Native development mode](dev-mode.md)
 
 | Option | Effect |
 | --- | --- |
-| `-o`, `--out-dir <directory>` | Sets the output directory. Defaults to `build`. |
+| `-o`, `--out-dir <directory>` | Overrides the manifest setting or default output directory. |
 | `--package-json <path>` | Selects the project manifest. By default Jayess looks above the entry file for the nearest `package.json`. |
+| `--entries <JSON array>` | Builds an ordered list of entries or an array of concurrent groups. |
 | `--output-name <stem>` | Sets the native filename stem. Use letters, digits, underscores, and hyphens. Jayess supplies the platform extension. |
 | `--icon <image>` | Overrides the executable icon. |
 | `--toolchain <embedded\|system\|directory>` | Selects Cargo and rustc for a native build. Release builds default to embedded. |

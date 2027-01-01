@@ -1,4 +1,4 @@
-export const regexDependency = { name: "regex", alias: "jayess_regex", location: { version: "=1.12.2" } };
+export const regexDependency = { name: "regex", alias: "jayess_regex", location: { version: "=1.13.2" } };
 
 export const regexBuilder = `
 fn build_regex(pattern: &str, flags: &str) -> Result<jayess_regex::Regex, String> {

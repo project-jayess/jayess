@@ -1,0 +1,13 @@
+{
+  "name": "jayess-build-groups-probe",
+  "private": true,
+  "jayess": [
+    [
+      { "entry": "meet.js", "run": true, "outputName": "left", "outputDir": "worker" },
+      { "entry": "check.js", "run": true, "outputName": "check" }
+    ],
+    [
+      { "entry": "meet.js", "run": true, "outputName": "right", "outputDir": "worker" }
+    ]
+  ]
+}

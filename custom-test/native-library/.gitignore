@@ -1,0 +1,8 @@
+/build/
+/dist/
+/native/*.dll
+/native/*.dylib
+/native/*.so
+/native/*.lib
+/native/*.exp
+/native/*.pdb

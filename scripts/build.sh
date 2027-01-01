@@ -71,7 +71,10 @@ fi
 icon="$root/assets/jayess_logo_256x256.png"
 options=(--package-json "$root/compiler/package.json" --icon "$icon" -o "$work/project")
 if $gui; then
-  artifact=$("$compiler" "$root/compiler/gui/main.js" "${options[@]}" \
+  gui_source="$root/compiler/gui"
+  renderer=$("$compiler" "$gui_source/build-ui.js" -o "$work/renderer")
+  entry=$("$renderer" "$gui_source" "$work/desktop")
+  artifact=$("$compiler" "$entry" "${options[@]}" \
     --output-name jayess-gui --no-versioned-artifacts)
   bash scripts/embed-toolchain.sh "$artifact" "$triple" "$work"
   bash scripts/stage-gui.sh "$artifact" "$destination/jayess-gui-$version-$platform"

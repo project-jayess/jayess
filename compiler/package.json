@@ -3,74 +3,18 @@
   "private": true,
   "jayess": {
     "rustCrates": {
-      "jayess_compiler_version": {
-        "path": "src/native/compiler-version",
-        "packageName": "jayess-compiler-version",
+      "jayess_dev_supervisor": { "path": "src/native/dev-supervisor", "packageName": "jayess-dev-supervisor" },
+      "jayess_compiler_version": { "path": "src/native/compiler-version", "packageName": "jayess-compiler-version" },
+      "jayess_boilerplate_assets": { "path": "src/native/boilerplate-assets", "packageName": "jayess-boilerplate-assets" },
+      "jayess_desktop_sources": { "path": "src/native/desktop-sources", "packageName": "jayess-desktop-sources" },
+      "jayess_source_signatures": { "path": "src/native/rust-source", "packageName": "jayess-source-signatures" },
+      "jayess_gui_launcher": {
+        "path": "src/native/gui-launcher",
+        "packageName": "jayess-gui-launcher",
         "signatures": {
-          "compiler_version": { "parameters": [], "result": "String" }
+          "launch_windows_gui": { "parameters": [], "result": "i32" },
+          "restore_shell_directory": { "parameters": [], "result": "String" }
         }
-      },
-      "jayess_boilerplate_assets": {
-        "path": "src/native/boilerplate-assets",
-        "packageName": "jayess-boilerplate-assets",
-        "signatures": {
-          "boilerplate_names": { "parameters": [], "result": "String" },
-          "boilerplate_paths": { "parameters": ["&str"], "result": "String" },
-          "boilerplate_text": { "parameters": ["&str", "&str"], "result": "String" }
-        }
-      },
-      "jayess_desktop_sources": {
-        "path": "src/native/desktop-sources",
-        "signatures": {
-          "desktop_sources": {
-            "result": "String",
-            "parameters": [
-              "&str"
-            ]
-          }
-        },
-        "packageName": "jayess-desktop-sources"
-      },
-      "jayess_source_signatures": {
-        "path": "src/native/rust-source",
-        "signatures": {
-          "build_toolchain": {
-            "result": "String",
-            "parameters": [
-              "&str"
-            ]
-          },
-          "registry_signatures_in": {
-            "result": "String",
-            "parameters": [
-              "&str",
-              "&str",
-              "&str",
-              "&str",
-              "&str",
-              "bool",
-              "&str"
-            ]
-          },
-          "rust_signatures": {
-            "result": "String",
-            "parameters": [
-              "&str"
-            ]
-          },
-          "registry_signatures": {
-            "result": "String",
-            "parameters": [
-              "&str",
-              "&str",
-              "&str",
-              "&str",
-              "&str",
-              "bool"
-            ]
-          }
-        },
-        "packageName": "jayess-source-signatures"
       }
     }
   }

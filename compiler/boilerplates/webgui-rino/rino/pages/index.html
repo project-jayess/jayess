@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><lang>title</lang></title>
+  <link rel="stylesheet" href="./styles/app.css">
+  <script type="module" src="./scripts/app.js"></script>
+</head>
+<body>
+  <main>
+    <component rino-import="header" />
+    <script rino-type="md" rino-import="about" rino-tag="section"></script>
+    <form>
+      <label for="name">Your name</label>
+      <input id="name" autocomplete="given-name" maxlength="80" required>
+      <button type="submit">Send greeting</button>
+    </form>
+    <p id="reply" role="status"></p>
+  </main>
+</body>
+</html>

@@ -16,6 +16,7 @@ $paths = @{
 }
 $version = (Get-Content -Raw -LiteralPath (Join-Path $repo package.json) | ConvertFrom-Json).version
 $original = @{ Path = $env:Path; RUSTC = $env:RUSTC; CARGO_HOME = $env:CARGO_HOME; JAYESS_TOOLCHAIN_CACHE = $env:JAYESS_TOOLCHAIN_CACHE }
+$launcher = $null
 $app = $null
 try {
     $tools = 'cargo.exe', 'rustc.exe', 'node.exe'
@@ -27,11 +28,20 @@ try {
     $env:RUSTC = Join-Path $work nonexistent-rustc
     $env:CARGO_HOME = Join-Path $work cargo
     $env:JAYESS_TOOLCHAIN_CACHE = Join-Path $work rust
-    $app = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
+    $launcher = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden -PassThru
     $fields = @{}
     $build = $null
     $create = $null
     for ($attempt = 0; $attempt -lt 45; $attempt++) {
+        if ($launcher.HasExited) { throw "The GUI launcher exited with status $($launcher.ExitCode)." }
+        if (!$app) {
+            $desktop = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($launcher.Id) AND Name = 'jayess-desktop.exe'"
+            if ($desktop) { $app = Get-Process -Id $desktop.ProcessId -ErrorAction SilentlyContinue }
+        }
+        if (!$app) {
+            Start-Sleep -Milliseconds 400
+            continue
+        }
         $app.Refresh()
         if ($app.HasExited) { throw "The GUI exited with status $($app.ExitCode)." }
         if ($app.MainWindowHandle -ne 0) {
@@ -49,11 +59,12 @@ try {
         Start-Sleep -Milliseconds 400
     }
     if (!$build -or !$create -or $fields.Count -ne $paths.Count) { throw 'The compiler window is missing its build or project controls.' }
+    & (Join-Path $PSScriptRoot 'gui-documentation.ps1') -CompilerWindow $root -DesktopProcessId $app.Id
     foreach ($item in $paths.GetEnumerator()) {
         $fields[$item.Key].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($item.Value)
     }
     $build.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-    $program = Join-Path $destination "target/debug/jayess_program-$version.exe"
+    $program = Join-Path $destination "jayess_program-$version.exe"
     for ($attempt = 0; $attempt -lt 180 -and !(Test-Path -LiteralPath $program); $attempt++) {
         if ($app.HasExited) { throw 'The GUI exited during the build.' }
         Start-Sleep -Seconds 1
@@ -61,7 +72,7 @@ try {
     if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "No executable produced at $program." }
     $answer = & $program
     if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw 'The GUI-built program returned the wrong result.' }
-    if (Test-Path -LiteralPath (Join-Path $destination 'target/debug/jayess_program.exe')) {
+    if (Test-Path -LiteralPath (Join-Path $destination 'jayess_program.exe')) {
         throw 'The GUI build left an unversioned executable beside the versioned output.'
     }
     if (!(Get-ChildItem $env:JAYESS_TOOLCHAIN_CACHE -Directory | Where-Object { Test-Path (Join-Path $_.FullName '.complete') })) {
@@ -70,7 +81,7 @@ try {
     Write-Output 'The packaged GUI built and ran the manual probe with Cargo, rustc, and Node.js off PATH.'
     $create.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
     $manifest = Join-Path $work 'gui-starter/package.json'
-    $site = Join-Path $work 'gui-starter/src/site/index.html'
+    $site = Join-Path $work 'gui-starter/src/www/index.html'
     for ($attempt = 0; $attempt -lt 30 -and !(Test-Path -LiteralPath $site); $attempt++) {
         Start-Sleep -Milliseconds 400
     }
@@ -79,10 +90,12 @@ try {
         throw 'The GUI did not create the named starter project.'
     }
     Write-Output 'The packaged GUI created a project from its embedded CEF boilerplate.'
+    & (Join-Path $PSScriptRoot 'gui-development.ps1') -Root $root -Fields $fields -Work $work
 } finally {
     if ($app -and !$app.HasExited) {
         if (!$app.CloseMainWindow() -or !$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
     }
+    if ($launcher -and !$launcher.WaitForExit(5000)) { Stop-Process -Id $launcher.Id -ErrorAction SilentlyContinue }
     foreach ($name in $original.Keys) { [Environment]::SetEnvironmentVariable($name, $original[$name]) }
 }
 exit 0

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { quotedString } from "./value-types.js";
-import { cefIconBuildSource, iconBuildSources } from "./application-icon-build.js";
+import { iconBuildSources } from "./application-icon-build.js";
+import { windowsBootstrapBuildSource, windowsResourceBuildSources } from "./windows-resource-build.js";
 import { iconImageDependency } from "./application-icon-format.js";
 import { cefBundleSources, cefLinkerSetup } from "./cef-build.js";
 
@@ -21,8 +22,9 @@ export function nativeBuild(dependencies, icon, cef, consoleEnabled) {
     dependencies.add(iconImageDependency());
     assets.set(iconFile, icon.bytes);
     for (const source of iconBuildSources(ico, cef)) assets.set(source.filename, source.source);
-    if (cef) assets.set(cefIconBuildSource.filename, cefIconBuildSource.source);
-    statements.push(`    jayess_icon_build::embed(${quotedString(`src/${iconFile}`)});`);
+    for (const source of windowsResourceBuildSources(cef)) assets.set(source.filename, source.source);
+    if (cef) assets.set(windowsBootstrapBuildSource.filename, windowsBootstrapBuildSource.source);
+    statements.push(`    jayess_icon_build::embed(${quotedString(`src/${iconFile}`)}, &[]);`);
   }
   for (const { name, files } of libraries) {
     const compiler = ["cc::Build::new()"];
@@ -39,7 +41,7 @@ export function nativeBuild(dependencies, icon, cef, consoleEnabled) {
     statements.push(`    ${compiler.join("")}`);
   }
   const filename = "jayess_native_build.rs";
-  const modules = icon ? "mod jayess_icon_build;\n" : "";
+  const modules = icon ? "mod jayess_windows_resources;\nmod jayess_icon_build;\n" : "";
   assets.set(filename, `${modules}fn main() {\n${statements.join("\n")}\n}\n`);
   return { buildScript: `src/${filename}`, assets: [...assets] };
 }

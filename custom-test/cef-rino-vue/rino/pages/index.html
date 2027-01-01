@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rino Vue CEF</title>
+  <link rel="stylesheet" href="./styles/site.css">
+  <script type="module" src="./scripts/main.js"></script>
+  <script type="module" src="./scripts/inline-view.js"></script>
+  <script type="module" src="./scripts/inline.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Vue in Rino and CEF</h1>
+    <div id="vue-app"></div>
+    <component rino-import="inline" />
+    <button id="check" type="button" onclick="window.checkVue()">Check both imports</button>
+    <p id="result" role="status"></p>
+  </main>
+  <style rino-export="/site.css">
+    body { margin: 2rem; font-family: system-ui, sans-serif; }
+  </style>
+  <script rino-export="/inline.ts">
+    const resultId: string = "#result";
+    window.checkVue = async () => {
+      const button = document.querySelector("#vue-count");
+      button.click();
+      await nextTick();
+      verify(button);
+    };
+    async function verify(button: HTMLButtonElement) {
+      const inline = document.querySelector("#inline-vue");
+      const color = getComputedStyle(inline).color;
+      const result = [button.textContent, inline.textContent, color].join(" | ");
+      document.querySelector(resultId).textContent = result;
+      await window.jayess?.request("verify", result);
+    }
+    window.jayess?.request("mode", "").then((mode) => {
+      if (mode === "verify") document.querySelector("#check").click();
+    });
+  </script>
+</body>
+</html>

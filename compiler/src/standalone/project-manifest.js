@@ -49,10 +49,10 @@ function dependencyTables(crates) {
   return join(lines, "");
 }
 
-export function projectManifest(extension, native, library) {
+export function projectManifest(extension, native, library, metadata) {
   const packageSection = "[package]\nname = \"jayess_program\"\nversion = \"0.0.0\"\nedition = \"2021\"\n";
   const parts = mutable([packageSection]);
-  if (extension !== "" || hasCef(native)) { push(parts, "build = \"src/jayess_native_build.rs\"\n"); }
+  if (extension !== "" || hasCef(native) || metadata) { push(parts, "build = \"src/jayess_native_build.rs\"\n"); }
   if (hasCef(native)) { push(parts, "default-run = \"jayess_program\"\n"); }
   push(parts, "\n[workspace]\n");
   if (native.rustAwareResolver) { push(parts, "resolver = \"3\"\n"); }

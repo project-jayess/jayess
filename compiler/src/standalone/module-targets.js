@@ -16,10 +16,12 @@ export function targetMembers(project, module, edge) {
     }
     return members;
   }
-  if (startsWith(edge.specifier, "rust:")) {
+  if (startsWith(edge.specifier, "rust:") || startsWith(edge.specifier, "lib:")) {
     const target = nativeModule(project.native, edge.specifier, edge.nativeScope);
     if (target !== null) { return target.exports; }
-    edgeError(module, edge.offset, "Rust imports require transpileFile() to emit Cargo dependencies");
+    edgeError(module, edge.offset, startsWith(edge.specifier, "rust:")
+      ? "Rust imports require transpileFile() to emit Cargo dependencies"
+      : "Native library imports require a file-based build using package.json");
   }
   const id = moduleIndex(project.modules, edge.path);
   for (const dependency of project.linked) {

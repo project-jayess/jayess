@@ -52,6 +52,7 @@ This inventory links to the available `jayess:*` modules and their documented Ru
 | [`jayess:process`](process.md) | Arguments, working directory, environment inspection, and explicit exit |
 | [`jayess:querystring`](querystring.md) | Query-string parsing, serialization, and mutation |
 | [`jayess:regex`](regex.md) | Pattern compilation, captures, splitting, and replacement |
+| [`jayess:rino`](rino.md) | Static site generation, local preview, and browser reload on site edits |
 | [`jayess:stream`](file-streams.md) | Synchronous and [task-returning](async-streams.md) file stream operations, subprocess output reads, [UTF-8 writing and piping](stream-text.md), [chunk iterators](stream-chunks.md), [tee and batch piping](stream-pipe-batch.md), [complete or bounded collection](stream-collection.md), and [bounded text and line reads](stream-read-text.md) |
 | [`jayess:string`](string.md) | Plain-text search, slicing, splitting, replacement, padding, repetition, and ASCII case conversion |
 | [`jayess:subprocess`](subprocess.md) | Synchronous execution, child handles, timeouts, and [captured text, bytes, and JSON](subprocess-stdout.md) |

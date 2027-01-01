@@ -8,6 +8,23 @@ using embedded Cargo and rustc. [Use the CLI](docs/compiler-cli.md) ·
 Start a project with `jayess boilerplate general my-app ./projects` or use
 **Create project** in the GUI. [Starter projects](docs/boilerplates.md)
 
+Use `jayess build` for projects that declare ordered or concurrent build
+steps in `package.json`. [Build plans](docs/project-settings.md#build-plan)
+
+The GUI download supports both the desktop window and terminal commands.
+Launch it without arguments for the window, or pass the same arguments as
+the standalone CLI. [Run the GUI from a terminal](docs/compiler-gui.md#use-the-gui-executable-from-a-terminal)
+
+Select **Documentation** in the compiler window to open the bundled guides
+and language reference offline.
+
+Use `jayess dev src/main.js` to run an app and rebuild it as you edit. Use
+`jayess:rino` for static sites with a browser preview and automatic reload.
+[Development mode](docs/dev-mode.md) · [Rino](docs/rino.md)
+
+Use `rust:` imports for Cargo crates and `lib:` imports for compiled native
+libraries that export C ABI functions. [Native library imports](docs/native-libraries.md)
+
 ## Repository layout
 
 - [compiler/src](compiler/src) contains the native CLI entry point in
@@ -67,19 +84,20 @@ embedded in the CLI for `jayess --version`.
 
 ### CEF desktop GUI
 
-Run `npm run build:gui` on the target desktop host. It builds
-`compiler/gui/main.js` and stages the GUI under
+Run `npm run build:gui` on the target desktop host. It renders
+`compiler/gui/www/` with `jayess:rino`, embeds the generated assets in the
+CEF application, and stages the GUI under
 `dist/jayess-gui-<version>-<platform>/`.
 The build also writes `dist/jayess-gui-<version>-<platform>.zip` with the complete
 bundle. Install the `zip` command for Linux and macOS GUI builds.
 
-| Platform    | Launch path for 0.5.0                                                |
-| ----------- | -------------------------------------------------------------------- |
-| Windows x64 | `dist/jayess-gui-0.5.0-windows-x64/jayess-gui-0.5.0-windows-x64.exe` |
-| Linux x64   | `dist/jayess-gui-0.5.0-linux-x64/jayess-gui-0.5.0-linux-x64`         |
+| Platform | Launch path |
+| --- | --- |
+| Windows x64 | `dist/jayess-gui-<version>-windows-x64/jayess-gui-<version>-windows-x64.exe` |
+| Linux x64 | `dist/jayess-gui-<version>-linux-x64/jayess-gui-<version>-linux-x64` |
 
-Keep the CEF resources and `locales/` with the executable. On Windows,
-keep the matching client DLL there too. Linux requires an X11 or XWayland
+Keep the contents of the GUI bundle together, including `runtime/` on Windows.
+Linux requires an X11 or XWayland
 session. Follow the [Linux bundle installation](docs/compiler-gui.md#install-the-linux-bundle)
 for runtime libraries and the Chromium sandbox. CEF builds use CMake,
 Ninja, and a C++ toolchain.

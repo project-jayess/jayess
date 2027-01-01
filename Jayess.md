@@ -34,6 +34,7 @@ Use JSX expressions to compose typed markup from tags, values, and Jayess functi
 - Resolve the closed import/export graph during transpilation. Support relative Jayess modules and Jayess source packages resolved through npm package metadata.
 - Assemble `partial(class Name { ... });` declarations into one class, with optional recursive source discovery through `jayess.dirs`. [Partial classes](docs/partial-classes.md)
 - Reserve `jayess:*` for Jayess standard-library modules. Prefer higher-level libraries written in Jayess and keep Rust primitives focused.
+- Import Cargo crates with `rust:` and compiled C ABI libraries with `lib:`. [Native library imports](docs/native-libraries.md)
 - Use named imports to retain reachable declarations, dependencies, and runtime support where proven safe. Preserve whole modules for default, namespace, side-effect, and mixed imports, and when side effects, cycles, or re-exports prevent safe pruning.
 - Expose window lifecycle, native input, RGBA frame presentation, and OS dialogs as platform primitives. [Native windows](docs/window.md) · [Native dialogs](docs/dialog.md)
 

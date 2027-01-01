@@ -24,6 +24,7 @@ import { timeMembers, timerMembers } from "./time-members.js";
 import { netMembers } from "./net-members.js";
 import { addTypedMember } from "./typed-member.js";
 import { utilityModule } from "./utility-modules.js";
+import { rinoMembers } from "./rino-members.js";
 import { archiveMembers } from "./archive-members.js";
 import { hostIoModule } from "./host-io-modules.js";
 import { consoleMembers } from "./console-members.js";
@@ -56,6 +57,7 @@ function urlMembers() {
 }
 
 export function builtinMembers(moduleName) {
+  if (moduleName === "jayess:rino") { return rinoMembers(); }
   if (moduleName === "jayess:array") {
     return membersFor("array", [operation("mutable", 1), operation("push", 2), operation("pop", 1),
       operation("get", 2), operation("length", 1), operation("join", 1, 2), operation("snapshot", 1),

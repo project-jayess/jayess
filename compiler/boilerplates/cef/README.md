@@ -6,7 +6,7 @@ This starter uses `jayess:cef` to open a native window with bundled Chromium. Us
 jayess src/main.js --out-dir dist/cef
 ```
 
-Open the executable printed by the compiler. On macOS, open the enclosing `.app` bundle. Enter a name and choose **Send to Jayess** to see a reply from the native handler. Edit `src/main.js` for window options and native jobs. Edit `src/site/` for the bundled HTML, CSS, and browser JavaScript.
+Open the executable printed by the compiler. On macOS, open the enclosing `.app` bundle. Enter a name and choose **Send to Jayess** to see a reply from the native handler. Edit `src/main.js` for window options and native jobs. Edit `src/www/` for the bundled HTML, CSS, and browser JavaScript.
 
 The first build downloads CEF. Set `CEF_PATH` to reuse a compatible distribution. On Windows, copy the starter to a short project path such as `C:\dev\cef-app`, or pass a short output directory when starting from a nested checkout.
 

@@ -13,7 +13,7 @@ export const browserDependencies = [
     "webview-ipc-origin", "webview-ipc-script", "webgui-chrome",
   ].map(browserRuntime) },
   { name: "percent-encoding", alias: "jayess_webview_percent", location: { version: "=2.3.2" } },
-  { name: "serde_json", alias: "jayess_webview_json", location: { version: "=1.0.157" } },
+  { name: "serde_json", alias: "jayess_webview_json", location: { version: "=1.0.158" } },
   uuidDependency,
 ];
 

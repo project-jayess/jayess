@@ -39,7 +39,7 @@ function launcher(root, executable, filename, label, icon) {
   return { bundlePath: null, desktopPath, iconPath };
 }
 
-export function desktopArtifact(root = "", executable = "", iconDirectory = "", name = "") {
+export function desktopArtifact(root = "", executable = "", iconDirectory = "", name = "", output = root) {
   const none = { bundlePath: null, desktopPath: null, iconPath: null };
   if (iconDirectory === "") { return none; }
   const mac = join(iconDirectory, "jayess_app_icon.icns");
@@ -50,5 +50,6 @@ export function desktopArtifact(root = "", executable = "", iconDirectory = "", 
   const binary = buildFile(root, executable);
   const filename = parse(executable).base;
   const label = applicationName(name, filename);
-  return isMac ? bundle(root, binary, filename, label, icon) : launcher(root, binary, filename, label, icon);
+  return isMac ? bundle(output, binary, filename, label, icon)
+    : launcher(output, join(output, filename), filename, label, icon);
 }

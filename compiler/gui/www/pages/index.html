@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jayess Compiler</title>
+  <link rel="stylesheet" href="styles/style.css">
+  <script type="module" src="scripts/app.js"></script>
+  <script type="module" src="scripts/create-project.js"></script>
+</head>
+<body>
+  <main>
+    <component rino-import="header" />
+    <component rino-import="build-form" />
+    <h2 id="result-label">Result</h2>
+    <pre id="result" role="status" aria-labelledby="result-label">Ready</pre>
+    <section id="development" aria-labelledby="development-label" hidden>
+      <h2 id="development-label">Development session</h2>
+      <p id="dev-state" role="status"></p>
+      <pre id="dev-log" tabindex="0" aria-label="Development output"></pre>
+    </section>
+    <component rino-import="create-project" />
+  </main>
+</body>
+</html>

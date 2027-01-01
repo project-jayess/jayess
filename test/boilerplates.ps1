@@ -11,12 +11,45 @@ $env:JAYESS_TOOLCHAIN_CACHE = $cache
 Push-Location $work
 try {
     $help = & $exe boilerplate --help
-    if ($LASTEXITCODE -ne 0 -or @('cef', 'general', 'package', 'webgui', 'webserver').Where({ $_ -notin $help }).Count) {
+    $templates = 'cef', 'cef-rino', 'general', 'package', 'webgui', 'webgui-rino', 'webserver', 'webserver-rino'
+    if ($LASTEXITCODE -ne 0 -or $templates.Where({ $_ -notin $help }).Count) {
         throw 'Boilerplate help did not list the embedded starters.'
     }
-    & $exe boilerplate cef | Out-Null
-    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath cef/src/site/index.html -PathType Leaf)) {
-        throw 'The default CEF project was not created.'
+    foreach ($name in 'cef', 'webgui') {
+        & $exe boilerplate $name | Out-Null
+        if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath "$name/src/www/index.html" -PathType Leaf) -or
+            (Test-Path -LiteralPath "$name/src/site")) {
+            throw "The $name starter did not bundle src/www."
+        }
+    }
+    foreach ($name in 'cef-rino', 'webgui-rino', 'webserver-rino') {
+        $starter = "$name-app"
+        & $exe boilerplate $name $starter | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "The $name starter was not created." }
+        $settings = Get-Content -LiteralPath "$starter/package.json" -Raw | ConvertFrom-Json
+        $script = if ($name -eq 'webserver-rino') { 'app.ts' } else { 'app.js' }
+        if ($settings.jayess -isnot [array] -or (Test-Path -LiteralPath "$starter/tools") -or
+            (Test-Path -LiteralPath "$starter/www") -or
+            !(Test-Path -LiteralPath "$starter/rino/pages/index.html" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/components/header.html" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/public/robots.txt" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/mds/about.md" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/i18n/en/index.json" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/scripts/export/$script" -PathType Leaf) -or
+            !(Test-Path -LiteralPath "$starter/rino/styles/export/app.css" -PathType Leaf)) {
+            throw "The $name starter did not use the root manifest and rino source directory."
+        }
+        $plan = $settings.jayess
+        if ($name -eq 'webserver-rino') {
+            if ($plan.Count -ne 1 -or $plan[0].entry -cne 'src/main.js') { throw 'The Rino server should build one entry.' }
+            & $exe build --package-json "$starter/package.json" --emit-rust -o "$starter/build" | Out-Null
+            if ($LASTEXITCODE -ne 0 -or (Test-Path "$starter/build/group-1/generated/www")) {
+                throw 'The Rino server should render when it runs.'
+            }
+        } elseif ($plan.Count -ne 2 -or $plan[0].entry -cne 'rino/rino.js' -or !$plan[0].run -or
+            $plan[1].entry -cne 'src/main.js' -or $plan[1].console -ne $false -or !(Test-Path "$starter/rino/rino.js" -PathType Leaf)) {
+            throw "The $name starter should run its renderer before compiling the app."
+        }
     }
     $created = & $exe boilerplate package my-library './project space/nested'
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $created -PathType Container)) { throw 'The named project was not created.' }

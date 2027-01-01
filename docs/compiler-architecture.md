@@ -3,7 +3,9 @@
 ## Native compiler plan
 
 The native compiler is written in Jayess in `.js` files. The CLI entry
-is `compiler/src/main.js` and the CEF entry is `compiler/gui/main.js`.
+is `compiler/src/main.js`. `compiler/gui/build-ui.js` renders the CEF
+frontend and generates its entry under `temp/`. The entry calls the command
+dispatcher and window request handlers exported by `compiler/gui/main.js`.
 Both use `compiler/src/standalone/project.js` to load settings, resolve
 the source graph, analyze Jayess, and write a Rust project. Native builds
 then use Cargo to compile and link that project.

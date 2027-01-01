@@ -13,7 +13,7 @@ fn from_toml(value: jayess_toml::Value) -> Result<JsonValue, &'static str> {
         Value::Datetime(_) => return Err("date and time literals are unsupported"),
         Value::Array(values) => Json::Array(values.into_iter().map(from_toml).collect::<Result<_, _>>()?),
         Value::Table(values) => Json::Object(values.into_iter()
-            .map(|(key, value)| Ok((key, from_toml(value)?))).collect::<Result<_, _>>()?),
+            .map(|(key, value)| from_toml(value).map(|value| (key, value))).collect::<Result<_, _>>()?),
     }))
 }
 `;
@@ -31,7 +31,7 @@ fn to_toml(value: &JayessJson) -> Result<jayess_toml::Value, &'static str> {
         Null => return Err("null has no TOML representation"),
         Array(values) => Value::Array(values.iter().map(|value| to_toml(value)).collect::<Result<_, _>>()?),
         Object(values) => Value::Table(values.iter()
-            .map(|(key, value)| Ok((key.clone(), to_toml(value)?))).collect::<Result<_, _>>()?),
+            .map(|(key, value)| to_toml(value).map(|value| (key.clone(), value))).collect::<Result<_, _>>()?),
     })
 }
 `;

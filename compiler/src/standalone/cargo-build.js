@@ -84,8 +84,9 @@ function stageCefExecutable(client, root, scriptOutput) {
   return executable;
 }
 
-export function buildArtifact(project, root, version, icon, library, cef, name, outputName = "", toolchain = "") {
-  const target = join(externalPath(root), "target");
+export function buildArtifact(project, root, version, icon, library, cef, name, outputName = "", toolchain = "", developmentCache = "") {
+  const cached = developmentCache !== "" && !icon && !library && !cef;
+  const target = cached ? externalPath(developmentCache) : join(externalPath(root), "target");
   const bootstrap = cef && platform() === "windows";
   const macBundle = cef && platform() === "darwin";
   const options = mutable(["build", "--manifest-path", externalPath(project.manifestPath),
@@ -96,6 +97,13 @@ export function buildArtifact(project, root, version, icon, library, cef, name, 
   const output = runCargo(toolchain, options);
   if (output.exitCode !== 0) { throw textJoin(["Cargo build failed\n", output.stderr], ""); }
   const found = artifactPath(output.stdout, project.entryPath, library || bootstrap);
+  if (cached) {
+    const executable = realPathSync(found.artifact);
+    if (!inside(realPathSync(developmentCache), executable)) { throw "Cargo artifact is outside the development cache"; }
+    const destination = join(root, parsePath(executable).base);
+    copySync(executable, destination, true);
+    return { path: namedArtifact(destination, root, outputName, version, true), iconDirectory: "", bundlePath: "", iconPath: "" };
+  }
   const scriptOutput = icon || bootstrap || macBundle ? buildScriptOutput(output.stdout, found.packageId) : "";
   if (macBundle) {
     const binary = namedArtifact(found.artifact, root, outputName, "");

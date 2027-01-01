@@ -1,0 +1,22 @@
+{
+  "name": "native-library-probe",
+  "jayess": {
+    "outputName": "native-library-probe",
+    "nativeLibraries": {
+      "math": {
+        "windows-x64": "./native/math.dll",
+        "linux-x64": "./native/libmath.so",
+        "linux-arm64": "./native/libmath.so",
+        "macos-x64": "./native/libmath.dylib",
+        "macos-arm64": "./native/libmath.dylib",
+        "signatures": {
+          "add": { "parameters": ["i32", "i32"], "result": "i32" },
+          "multiply": { "parameters": ["f32", "f64"], "result": "f64" },
+          "store": { "parameters": ["u8"], "result": "void" },
+          "math_read": { "parameters": [], "result": "u64" },
+          "missing": { "parameters": [], "result": "void" }
+        }
+      }
+    }
+  }
+}

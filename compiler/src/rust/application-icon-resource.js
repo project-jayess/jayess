@@ -4,6 +4,19 @@ const ICON_DIRECTORY_SIZE: usize = 6;
 const ICON_ENTRY_SIZE: usize = 16;
 pub const RT_ICON: u16 = 3;
 pub const RT_GROUP_ICON: u16 = 14;
+pub const RT_VERSION: u16 = 16;
+pub const ENGLISH_US: u16 = 0x0409;
+
+pub struct Entry<'a> {
+    pub kind: u16,
+    pub id: u16,
+    pub language: u16,
+    pub data: &'a [u8],
+}
+
+pub fn version_entry(data: &[u8]) -> Entry<'_> {
+    Entry { kind: RT_VERSION, id: 1, language: ENGLISH_US, data }
+}
 
 pub struct Icon<'a> {
     pub frames: Vec<&'a [u8]>,
@@ -41,24 +54,34 @@ pub fn parse(icon: &[u8]) -> Result<Icon<'_>, &'static str> {
     Ok(Icon { frames, group })
 }
 
-pub fn encode(icon: &Icon<'_>) -> Vec<u8> {
-    let mut resources = Vec::new();
-    append_resource(&mut resources, 0, 0, &[]);
+pub fn icon_entries<'a>(icon: &'a Icon<'a>, group: u16, language: u16) -> Vec<Entry<'a>> {
+    let mut entries = Vec::new();
     for (index, frame) in icon.frames.iter().enumerate() {
-        append_resource(&mut resources, RT_ICON, (index + 1) as u16, frame);
+        entries.push(Entry { kind: RT_ICON, id: (index + 1) as u16, language, data: frame });
     }
-    append_resource(&mut resources, RT_GROUP_ICON, 1, &icon.group);
+    entries.push(Entry { kind: RT_GROUP_ICON, id: group, language, data: &icon.group });
+    entries
+}
+
+pub fn encode(entries: &[Entry<'_>]) -> Vec<u8> {
+    let mut resources = Vec::new();
+    append_resource(&mut resources, 0, 0, 0, &[]);
+    for entry in entries {
+        append_resource(&mut resources, entry.kind, entry.id, entry.language, entry.data);
+    }
     resources
 }
 
-fn append_resource(output: &mut Vec<u8>, kind: u16, id: u16, data: &[u8]) {
+fn append_resource(output: &mut Vec<u8>, kind: u16, id: u16, language: u16, data: &[u8]) {
     output.extend_from_slice(&(data.len() as u32).to_le_bytes());
     output.extend_from_slice(&32_u32.to_le_bytes());
     // The type and name are numeric ordinals.
     for word in [0xffff, kind, 0xffff, id] {
         output.extend_from_slice(&word.to_le_bytes());
     }
-    output.extend_from_slice(&[0; 16]);
+    output.extend_from_slice(&[0; 6]);
+    output.extend_from_slice(&language.to_le_bytes());
+    output.extend_from_slice(&[0; 8]);
     output.extend_from_slice(data);
     output.resize((output.len() + 3) & !3, 0);
 }

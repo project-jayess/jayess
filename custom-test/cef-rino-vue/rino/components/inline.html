@@ -1,0 +1,15 @@
+<p id="inline-vue"></p>
+<style rino-export="/site.css">
+  #inline-vue { color: rgb(26, 98, 61); }
+</style>
+<style rino-export="/site.css">
+  #inline-vue { color: rgb(26, 98, 61); }
+</style>
+<script rino-export="/inline.js" rino-type="ts">
+  import { nextTick } from "vue";
+</script>
+<script rino-export="/inline-view.js">
+  import { createApp, h } from "vue";
+  export const counterLabel = "Vue count";
+  createApp({ render: () => h("strong", "Inline Vue import works") }).mount("#inline-vue");
+</script>

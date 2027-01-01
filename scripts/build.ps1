@@ -34,11 +34,17 @@ if ($Compiler) {
 $settings = & (Join-Path $PSScriptRoot 'stage-brand.ps1') -Work $work -Gui:$gui
 $project = Join-Path $work project
 if ($gui) {
-    $entry = Join-Path $repo 'compiler/gui/main.js'
+    $guiSource = Join-Path $repo 'compiler/gui'
+    $renderer = & $Compiler (Join-Path $guiSource 'build-ui.js') -o (Join-Path $work renderer)
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $renderer -PathType Leaf)) { throw 'Rino GUI renderer build failed.' }
+    $entry = & $renderer $guiSource (Join-Path $work desktop)
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $entry -PathType Leaf)) { throw 'Rino GUI rendering failed.' }
     $artifact = & $Compiler $entry --package-json $settings -o $project
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $artifact -PathType Leaf)) { throw 'GUI build failed.' }
+    $launcher = & $Compiler (Join-Path $repo 'compiler/gui/launcher.js') --package-json $settings -o (Join-Path $work launcher)
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $launcher -PathType Leaf)) { throw 'GUI launcher build failed.' }
     & (Join-Path $PSScriptRoot 'embed-toolchain.ps1') -Executable $artifact -Target $triple
-    & (Join-Path $PSScriptRoot 'stage-gui.ps1') -Executable $artifact -Destination (Join-Path $destination "jayess-gui-$version-$platformName") -Version $version
+    & (Join-Path $PSScriptRoot 'stage-gui.ps1') -Executable $artifact -Launcher $launcher -Destination (Join-Path $destination "jayess-gui-$version-$platformName") -Version $version
     return
 }
 

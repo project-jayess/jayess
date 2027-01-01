@@ -1,0 +1,7 @@
+{
+  "name": "webserver-rino-probe",
+  "private": true,
+  "jayess": [
+    { "entry": "src/main.js", "outputName": "webserver-rino" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "rino-greeting",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "browser": "./browser.js",
+      "default": "./fallback.js"
+    },
+    "./subpath": "./subpath.js"
+  }
+}

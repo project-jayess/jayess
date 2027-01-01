@@ -1,0 +1,17 @@
+<section id="create-project" aria-labelledby="create-project-label">
+  <h2 id="create-project-label">Create project</h2>
+  <form id="project-form">
+    <label for="projectTemplate">Boilerplate</label>
+    <select id="projectTemplate" required></select>
+    <label for="projectName">Project name</label>
+    <input id="projectName" required placeholder="my-app" spellcheck="false">
+    <label for="projectParent">Parent directory</label>
+    <div class="path">
+      <input id="projectParent" required placeholder="/path/to/projects">
+      <button type="button" id="pickProjectParent">Browse</button>
+    </div>
+    <p>Jayess creates a new folder with your project name inside this directory.</p>
+    <button type="submit" class="primary">Create project</button>
+    <pre id="project-result" role="status" aria-label="Project result" hidden></pre>
+  </form>
+</section>

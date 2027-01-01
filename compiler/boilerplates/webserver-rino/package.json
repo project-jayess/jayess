@@ -1,0 +1,23 @@
+{
+  "name": "jayess-webserver-rino",
+  "version": "0.0.1",
+  "description": "A native HTTP server with a Rino frontend",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "jayess": [
+    {
+      "entry": "src/main.js",
+      "console": true,
+      "outputName": "",
+      "versionedArtifacts": true,
+      "versionedOutputDir": false,
+      "dirs": [],
+      "rustCrates": {},
+      "projectKind": "auto",
+      "catchExportErrors": false,
+      "exportParameters": {},
+      "exportReturns": {}
+    }
+  ]
+}

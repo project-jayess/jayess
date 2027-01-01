@@ -1,5 +1,5 @@
 import { join as textJoin, mutable, pop, push } from "jayess:array";
-import { listSync, lstatSync, statSync } from "jayess:fs";
+import { listSync, lstatSync, realPathSync, statSync } from "jayess:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "jayess:path";
 import { replaceAll, slice, startsWith } from "jayess:string";
 import { failAt } from "./diagnostic.js";
@@ -60,6 +60,17 @@ function commonRoot(syntax, token, entry, files) {
   return root;
 }
 
+function generatedDirectory(native, source) {
+  const directory = native.buildAssetDirectory;
+  const project = native.buildAssetProject;
+  if (directory === "" || project === "" || outside(project, source) || source === project) { return source; }
+  const path = join(directory, relative(project, source));
+  if (!lstatSync(path).exists) { return source; }
+  const actual = realPathSync(path);
+  if (actual !== path || outside(directory, actual)) { throw "Generated desktop assets escape the build group"; }
+  return actual;
+}
+
 export function webguiBundle(state, first, directory, assets, mode) {
   const syntax = state.syntax;
   const path = webguiSourcePath(syntax, first);
@@ -73,6 +84,7 @@ export function webguiBundle(state, first, directory, assets, mode) {
     const token = mode === "entry" ? directory : first;
     root = mode === "entry" ? webguiSourcePath(syntax, directory) : path;
     try {
+      root = generatedDirectory(state.native, root);
       if (!statSync(root).isDirectory) { throw "expected a directory"; }
       listFiles(root, files);
     } catch (message) { fail(syntax, token, textJoin(["Cannot package WebGUI directory: ", message], "")); }

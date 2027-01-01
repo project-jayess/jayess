@@ -1,5 +1,11 @@
 # Jayess programming language brief
 
+Use `rust:` to call public functions from Cargo crates. Use `lib:` to call
+C ABI exports from a compiled `.dll`, `.so`, or `.dylib`. Declare the
+platform paths and scalar signatures under `jayess.nativeLibraries` in
+`package.json` and ship the staged `native-libraries/` folder with the app.
+[Native library imports](docs/native-libraries.md)
+
 Jayess is a native programming language with JavaScript-like syntax, lexical
 scope, and automatic memory management at scope boundaries. The native
 compiler checks Jayess source and uses its integrated Rust toolchain to

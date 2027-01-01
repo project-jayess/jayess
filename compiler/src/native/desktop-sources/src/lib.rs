@@ -83,6 +83,26 @@ embed_modules! {
     jayess_media_windows_platform => "media-windows-platform",
 }
 
+embed_modules! {
+    rino_sources;
+    rino_files => "rino-files",
+    rino_template => "rino-template",
+    rino_tags => "rino-tags",
+    rino_site => "rino-site",
+    rino_server => "rino-server",
+    rino_live => "rino-live",
+    rino_response => "rino-response",
+    rino_bundle => "rino-bundle",
+    rino_exports => "rino-exports",
+    rino_inline_modules => "rino-inline-modules",
+    rino_styles => "rino-styles",
+    rino_config => "rino-config",
+    rino_i18n => "rino-i18n",
+    rino_metadata => "rino-metadata",
+    rino_module_urls => "rino-module-urls",
+    rino_watch => "rino-watch",
+}
+
 pub fn desktop_sources(feature: &str) -> String {
     match feature {
         "winit" => window_sources(),
@@ -96,6 +116,7 @@ pub fn desktop_sources(feature: &str) -> String {
         "jayess_cef_framework.rs" => include_str!("../../../rust/build/jayess_cef_framework.rs").into(),
         "jayess_cef_plist.rs" => include_str!("../../../rust/build/jayess_cef_plist.rs").into(),
         "native-media" => media_sources(),
+        "rino" => rino_sources(),
         _ => String::new(),
     }
 }

@@ -1,5 +1,6 @@
 param(
-    [Parameter(Mandatory)] [string] $Compiler
+    [Parameter(Mandatory)] [string] $Compiler,
+    [switch] $Gui
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,6 +27,14 @@ function Assert-Rejected {
 
 $package = Get-Content -LiteralPath (Join-Path $repository package.json) -Raw | ConvertFrom-Json
 if ((Invoke-Compiler @('-v')) -ne $package.version) { throw 'Version mismatch.' }
+if ($IsWindows -and (Split-Path -Leaf $compilerPath) -cin @(
+    "jayess-$($package.version)-windows-x64.exe", "jayess-gui-$($package.version)-windows-x64.exe"
+)) {
+    $metadata = (Get-Item -LiteralPath $compilerPath).VersionInfo
+    if ($metadata.FileVersion -cne $package.version -or $metadata.ProductVersion -cne $package.version) {
+        throw 'The Windows release file metadata does not match the package version.'
+    }
+}
 $versionDirectory = New-Item -ItemType Directory -Path (Join-Path $work 'version-check')
 Set-Content -LiteralPath (Join-Path $versionDirectory.FullName package.json) '{"version":"99.0.0"}'
 Push-Location $versionDirectory.FullName
@@ -39,7 +48,7 @@ if ($help -notlike 'Usage: jayess*') { throw 'Missing help.' }
 Assert-Rejected @('--unknown') 'Unknown option'
 Assert-Rejected @('--out-dir=') 'requires a nonempty path'
 Assert-Rejected @('--package-json') 'requires a nonempty path'
-Assert-Rejected @() 'Provide one Jayess entry file'
+if (!$Gui) { Assert-Rejected @() 'Provide a Jayess entry file' }
 
 $entry = Join-Path $repository 'custom-test/native-compiler/main.js'
 $first = Join-Path $work 'first output'

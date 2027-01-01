@@ -1,23 +1,39 @@
-# Historical Node.js development runner
+# Native development mode
 
-Run the development runner from the original JavaScript compiler checkout.
-The native CLI offers one-shot builds. [Native CLI](compiler-cli.md) It builds and runs native executables, including command-line programs, web servers, and desktop apps. This example launches a native window with a packaged WebView page.
+Run `jayess dev` with an application’s Jayess entry file.
 
-```powershell
-npm.cmd run dev -- custom-test/webview/src/main.js custom-test/webview
+```sh
+jayess dev src/main.js
 ```
 
-For your own app, pass its Jayess entry file and optionally its project directory. Paths are relative to the shell's working directory. The project directory defaults to the current directory and becomes the native application's working directory.
+The compiler builds immediately and starts the executable with the project
+directory as its working directory. Editing, adding, or removing watched
+files triggers another build. After a successful build, the runner stops the
+previous process and starts the new executable. A failed build leaves the
+last working process running. Press Ctrl+C to stop the runner and its child.
+Restarts reset the application's runtime state.
 
-The runner builds immediately and rebuilds when a watched file is added, edited, or removed. A successful build stops the previous process and starts the new one. A failed build prints the diagnostic and keeps the last working app running. Press Ctrl+C to stop. Restarting resets the application's runtime state.
-
-Native builds and dev mode use the Rust toolchain you install on your machine. If the build cannot find Cargo or an active toolchain, it prints setup instructions. Install Rust, reopen your terminal, and check `cargo --version` and `rustc --version`. Transpile-only mode needs neither command. [Official Rust installation guide](https://rust-lang.org/tools/install/)
+The command prints the generated Rust entry path and executable path on each
+successful build. Open that source to inspect a revision, or compare the
+`src/main.rs` files of two revisions. Build output stays in `temp/dev-*` by
+default. Ordinary builds share a Cargo target cache for the session. CEF
+builds and builds that generate desktop icon resources keep their target
+files in each revision. Use `--out-dir` to choose the session’s parent folder.
+The usual build options apply, including `--toolchain`. The embedded Rust
+toolchain is the default. The GUI bundle accepts the same terminal command
+and provides [Start and Stop development controls](compiler-gui.md#run-in-development-mode).
 
 ## Watch directories
 
-By default, the runner watches regular files under the project directory, including HTML, CSS, images, and files without an extension. It skips `.git`, `node_modules`, `target`, `temp`, `out`, `dist`, and `rust` directories. Builds and the shared Cargo target cache live under `./temp/dev-*`.
+The project directory is the directory containing the entry’s nearest
+`package.json`, or the entry’s directory when a manifest is absent. A
+`--package-json` override selects the manifest and project directory.
+The watcher covers regular files recursively, including HTML, CSS, and
+images. It skips symlinks, the active build session, and the `.git`,
+`node_modules`, `target`, `temp`, `out`, `dist`, `rust`, `build`, and
+`.jayess` directories.
 
-Set `jayess.watch` in the entry file's nearest `package.json` to limit the watch to specific directories. This example watches `src/` and skips `src/client/` and its descendants.
+Set `jayess.watch` in `package.json` to focus the watch on particular directories.
 
 ```json
 {
@@ -30,10 +46,15 @@ Set `jayess.watch` in the entry file's nearest `package.json` to limit the watch
 }
 ```
 
-Paths in the manifest are relative to `package.json`. Paths passed with `--include` and `--exclude` are relative to the selected project directory. Choose a project directory that contains all configured paths.
+Pass repeatable `--include` and `--exclude` flags to replace the corresponding
+manifest lists for a session. Paths are relative to the project directory.
+An empty include list watches the whole project. Exclusions take precedence.
+The runner reads the watch settings at startup.
 
-```powershell
-npm.cmd run dev -- app/src/main.js app --include src --exclude src/client
+```sh
+jayess dev src/main.js --include src --exclude src/client
 ```
 
-Repeat a flag to list several directories. Each flag replaces its matching manifest list when supplied. An omitted or empty `include` list watches the whole project. Excluded directories take precedence over included directories. The runner reads its watch settings at startup.
+For apps that use [Rino’s preview server](rino.md), use `--include src` when
+Jayess files live under `src` and Rino’s `pages`, `components`, and asset
+folders are separate. Rino refreshes those pages while the app stays running.

@@ -22,7 +22,8 @@ try {
         throw 'Rust emission should succeed without installing the embedded toolchain.'
     }
     foreach ($request in 'default','custom') {
-        $arguments = @($entry, '-o', (Join-Path $work $request))
+        $output = Join-Path $work $request
+        $arguments = @($entry, '-o', $output)
         if ($request -eq 'custom') {
             $selected = Get-ChildItem $env:JAYESS_TOOLCHAIN_CACHE -Directory | Where-Object {
                 Test-Path -LiteralPath (Join-Path $_.FullName '.complete')
@@ -32,11 +33,21 @@ try {
         }
         $app = & $exe @arguments
         if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $app)) { throw "Build failed with $request toolchain." }
+        $artifactDirectory = Split-Path -Parent $app
+        if ($artifactDirectory.StartsWith('\\?\')) { $artifactDirectory = $artifactDirectory.Substring(4) }
+        if ($artifactDirectory -cne $output -or @(Get-ChildItem -LiteralPath $output -Force).Count -ne 1) {
+            throw "The $request build did not stage only the executable in its output directory."
+        }
         $answer = & $app
         if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw "Native program failed with $request toolchain." }
+    }
+    $generated = @(Get-ChildItem -LiteralPath (Join-Path $work 'build') -Recurse -File -Filter Cargo.toml |
+        Where-Object { $_.Directory.Parent.FullName -eq (Join-Path $work 'build') })
+    if ($generated.Count -ne 2 -or ($generated | Where-Object { !(Test-Path -LiteralPath (Join-Path $_.Directory.FullName 'target')) })) {
+        throw 'Expected the generated projects and Cargo targets under build.'
     }
 } finally {
     foreach ($name in $original.Keys) { [Environment]::SetEnvironmentVariable($name, $original[$name]) }
 }
-Write-Output 'Default embedded and explicit Rust toolchains built and ran a program with Rust off PATH.'
+Write-Output 'Default embedded and explicit toolchains built and ran with Rust off PATH and separate workspace and artifact directories.'
 exit 0

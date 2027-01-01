@@ -1,6 +1,7 @@
 import { mutable, pop, push } from "jayess:array";
 import { memberList } from "./module-members.js";
 import { addTypedMember } from "./typed-member.js";
+import { rinoCrates } from "./rino-members.js";
 
 function expressCrates(extra = mutable([""])) {
   const crates = mutable(["tiny_http", "rustls-pemfile", "tokio", "hyper", "hyper-util", "http-body-util", "tokio-rustls"]);
@@ -18,6 +19,7 @@ export function expressMembers() {
   addTypedMember(members, "express", "bodyJson", "json", mutable(["record"]), 1, expressCrates());
   addTypedMember(members, "express", "serveStatic", "function", mutable(["string", "record"]), 1,
     expressCrates(mutable(["cap-std"])));
+  addTypedMember(members, "express", "serveRino", "function", mutable(["string"]), 1, expressCrates(rinoCrates()));
   for (const name of ["cors", "rateLimit"]) {
     addTypedMember(members, "express", name, "expressMiddleware", mutable(["record"]), 0, expressCrates());
   }

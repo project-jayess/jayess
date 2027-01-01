@@ -76,7 +76,7 @@ with the icon from `assets/`. Use `deb64` for
 The platform suffix identifies the target in a GitHub release download.
 Cross-builds require the matching Rust target and a configured target linker.
 If you copy the Linux executable from a Windows filesystem, run
-`chmod +x jayess-0.5.0-linux-x64` on Linux before launching that release.
+`chmod +x` on the downloaded executable before launching it on Linux.
 
 ## Linux x64 guest verification
 

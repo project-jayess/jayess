@@ -1,5 +1,8 @@
 # Native interop
 
+To call a precompiled DLL or shared object from a Jayess app, use a
+[`lib:` import](native-libraries.md).
+
 > Node.js probe commands below use the [historical runner setup](workflow.md#historical-nodejs-runners).
 > To build a fixture directly, see [Testing built executables](testing-built-executables.md).
 

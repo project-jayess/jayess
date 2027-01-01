@@ -1,8 +1,10 @@
 # Integrated Rust toolchain
 
 Jayess releases append three upstream Rust components to the native CLI
-and GUI launcher executable. They include rustc, Cargo, the host standard
-library, and upstream license files. The release build takes the revision from
+and the executable that runs the GUI compiler. On Windows, the top-level
+GUI launcher starts `runtime/jayess-desktop.exe`, which contains the payload.
+The embedded components include rustc, Cargo, the host standard library,
+and upstream license files. The release build takes the revision from
 the `compiler/vendor/rust` gitlink. Jayess and its release tooling live outside
 that checkout.
 
@@ -28,8 +30,11 @@ Rust emission does not extract the payload. Cargo can fetch project crates
 as needed during a native build.
 
 The integrated payload provides Rust and its standard library for the
-release host. Native builds still use the platform linker and SDK.
-CEF releases also keep their browser runtime files beside the GUI.
+release host. Native builds use the platform linker and SDK, and Cargo
+resolves application dependencies when needed. CEF GUI releases ship
+as bundles with their browser runtime files. Ordinary applications built
+with Jayess contain their own compiled code and required runtime files.
+The compiler's Rust payload is added by the compiler release scripts.
 
 ## Reproduce the release
 
@@ -43,10 +48,11 @@ from the intended gitlink revision and include the upstream licenses.
 
 ## Verified releases
 
-The Windows x64 CLI and CEF GUI and the Linux x64 CLI built and ran the
-manual probe with Cargo and rustc off PATH. The Windows GUI check also
-removed Node.js from PATH. The Linux check ran in an Ubuntu guest with
-a linker provided by Zig. Windows CLI verification also covered a fresh
-registry dependency and the explicit directory override. Run
+The current Windows x64 CLI and CEF GUI built and ran the manual probe with
+Cargo and rustc off PATH and separate workspace and artifact directories.
+The Windows GUI check also removed Node.js from PATH. An earlier Linux x64
+release passed the embedded toolchain check in an Ubuntu guest with a linker
+provided by Zig. Windows CLI verification also covered a fresh registry
+dependency and the explicit directory override. Run
 `test/embedded-toolchain.ps1` against a packaged CLI to repeat the
 direct-build checks.

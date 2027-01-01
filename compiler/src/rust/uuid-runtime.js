@@ -1,5 +1,5 @@
 export const uuidDependency = {
-  name: "uuid", alias: "jayess_uuid", location: { version: "=1.18.1", features: ["v4"] },
+  name: "uuid", alias: "jayess_uuid", location: { version: "=1.30.1", features: ["v4"] },
 };
 
 export function uuidV4Runtime(alias) {

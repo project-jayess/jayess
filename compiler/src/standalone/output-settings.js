@@ -1,5 +1,6 @@
 import { lstatSync } from "jayess:fs";
-import { join, resolve } from "jayess:path";
+import { dirname, join, resolve } from "jayess:path";
+import { asString, get } from "jayess:json";
 import { includes, slice, toUpper } from "jayess:string";
 
 export function checkedOutputName(name) {
@@ -15,6 +16,16 @@ export function checkedOutputName(name) {
     if (upper === reserved) { throw "outputName is a reserved Windows filename"; }
   }
   return name;
+}
+
+export function selectedOutputDirectory(requested, manifest, settings, fallback = "dist") {
+  if (requested !== "") { return resolve(requested); }
+  const root = manifest === "" ? resolve(".") : dirname(manifest);
+  const configured = get(settings, "outputDir");
+  if (configured === null) { return join(root, fallback); }
+  const directory = asString(configured) ?? "";
+  if (directory === "") { throw "jayess.outputDir must be a nonempty directory path"; }
+  return resolve(root, directory);
 }
 
 export function projectDirectory(directory, versioned, version) {

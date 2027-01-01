@@ -12,12 +12,15 @@ export function nativePlan(fileProject = false) {
   const crates = mutable([{ alias: "", target: "", packageName: "", path: "", version: "", defaultFeatures: true, features: featureList() }]);
   const modules = mutable([nativeModuleEntry()]);
   const wrappers = mutable([""]);
+  const libraries = mutable([{ source: "", directory: "", filename: "" }]);
   const runtimeCrates = mutable([{ name: "", alias: "" }]);
   pop(crates);
   pop(modules);
   pop(wrappers);
+  pop(libraries);
   pop(runtimeCrates);
-  return { crates, modules, wrappers, runtimeCrates, assets: assetList(), fileProject, typed: false, rustAwareResolver: false };
+  return { crates, modules, wrappers, libraries, runtimeCrates, assets: assetList(), fileProject, typed: false, rustAwareResolver: false,
+    buildAssetDirectory: "", buildAssetProject: "" };
 }
 
 export function nativeModule(plan, specifier, scope) {

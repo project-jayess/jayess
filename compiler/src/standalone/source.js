@@ -9,13 +9,14 @@ import { requestedPath } from "./project-settings.js";
 import { readProjectPackage } from "./project-package.js";
 import { partialSourceRoots } from "./partial-source-roots.js";
 import { partialSourceCatalog } from "./partial-source-catalog.js";
+import { settingsForEntry } from "./project-step-settings.js";
 
 export function transpile(source = "", options = parse("{}")) {
   const filename = optionText(get(options, "filename"), "filename", "<source>");
   const packageJson = requestedPath(options, "packageJson");
   const pkg = packageJson === "" ? { filename: "", manifest: parse("{}"), settings: parse("{}") }
     : readProjectPackage(filename, packageJson);
-  const dirs = partialSourceRoots(options, pkg);
+  const dirs = partialSourceRoots(options, { filename: pkg.filename, settings: settingsForEntry(pkg, filename) });
   const path = length(dirs) > 0 && filename !== "<source>" && statSync(filename).isFile ? realPathSync(filename) : "<source>";
   const modules = mutable([readModule(source, path, filename, partialSourceCatalog(path, dirs))]);
   return emit(modules, nativePlan()).rust;

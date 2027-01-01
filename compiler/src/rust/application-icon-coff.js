@@ -1,21 +1,21 @@
 export function iconCoffSource() {
   return `
-use super::{directory, resource::Icon};
+use super::{directory, resource::Entry};
 
 const RAW_DATA: u32 = 20 + 40;
 const SECTION_NAME: &[u8; 8] = b".rsrc\\0\\0\\0";
 const INITIALIZED_READ_ONLY_DATA: u32 = 0x4030_0040;
 
-pub fn encode(icon: &Icon<'_>, arch: &str) -> Result<Vec<u8>, &'static str> {
+pub fn encode(resources: &[Entry<'_>], arch: &str) -> Result<Vec<u8>, &'static str> {
     // Each machine uses its own image-relative 32-bit relocation type.
     let (machine, rva) = match arch {
         "x86" => (0x014c_u16, 0x0007_u16),
         "x86_64" => (0x8664, 0x0003),
         "aarch64" => (0xaa64, 0x0002),
-        _ => return Err("Unsupported Windows GNU icon target architecture"),
+        _ => return Err("Unsupported Windows GNU resource target architecture"),
     };
-    let (section, relocations) = directory::encode(icon)?;
-    let count = u16::try_from(relocations.len()).map_err(|_| "Too many icon resources")?;
+    let (section, relocations) = directory::encode(resources)?;
+    let count = u16::try_from(relocations.len()).map_err(|_| "Too many Windows resources")?;
     let size = section.len() as u32;
     let relocation_table = RAW_DATA + size;
     let symbol_table = relocation_table + 10 * u32::from(count);

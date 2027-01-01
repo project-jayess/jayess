@@ -8,6 +8,7 @@ import { optionBoolean, optionText, optionValue } from "./compiler-options.js";
 import { readProjectPackage } from "./project-package.js";
 import { partialSourceRoots } from "./partial-source-roots.js";
 import { checkedOutputName } from "./output-settings.js";
+import { settingsForEntry } from "./project-step-settings.js";
 
 function fail(filename, message) {
   throw join([filename, ": ", message], "");
@@ -30,9 +31,10 @@ export function requestedPath(options, name) {
   return value ?? "";
 }
 
-export function loadProjectSettings(entry, options) {
-  const projectPackage = readProjectPackage(entry, requestedPath(options, "packageJson"));
-  const settings = projectPackage.settings;
+export function loadProjectSettings(entry, options, step = null) {
+  const pkg = readProjectPackage(entry, requestedPath(options, "packageJson"));
+  const settings = settingsForEntry(pkg, entry, step);
+  const projectPackage = { filename: pkg.filename, manifest: pkg.manifest, settings };
   const packagePath = projectPackage.filename;
   const location = packagePath === "" ? entry : packagePath;
   const filename = optionText(optionValue(options, settings, "filename"), "filename", entry);

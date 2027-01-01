@@ -185,4 +185,4 @@ rustc-ice-*.txt
 /custom-test/*/rust/
 /temp/
 
-reference
+reference/build/

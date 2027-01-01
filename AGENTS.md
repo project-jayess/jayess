@@ -25,9 +25,10 @@ and completed implementation slices in [checklist.md](checklist.md).
 - Keep in-memory lowering deterministic and free of implicit filesystem
   access. Keep dependency discovery and output writing in the file-based
   workflow. Invoke the toolchain only for explicit builds or test validation.
-- Keep generated projects and build artifacts under the requested output
-  directory. Reject escaping paths and protect sources and unrelated files
-  from overwrite.
+- Keep generated Rust projects, Cargo targets, and build helpers under
+  `build/`. Stage runnable artifacts and their runtime files under `dist/`
+  or the requested artifact directory. Reject escaping paths and protect
+  sources and unrelated files from overwrite.
 - Diagnose unsupported syntax, ownership shapes, and dependencies at the
   relevant stage. Preserve escaping values and drop ordinary locals at scope
   exit when Jayess semantics permit it.

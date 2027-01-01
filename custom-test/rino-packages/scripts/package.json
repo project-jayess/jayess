@@ -1,0 +1,9 @@
+{
+  "name": "rino-frontend-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "rino-greeting": "file:../packages/greeting",
+    "rino-message": "file:../packages/message"
+  }
+}

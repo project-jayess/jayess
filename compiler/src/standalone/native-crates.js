@@ -14,6 +14,7 @@ import { cargoDependency } from "./cargo-dependencies.js";
 import { cursor } from "./cursor.js";
 import { requireRuntimeCrate } from "./runtime-crates.js";
 import { windowCrates } from "./window-members.js";
+import { addSharedImport } from "./shared-imports.js";
 
 function dependency(plan, crate, source, edge) {
   const alias = cargoDependency(plan, crate);
@@ -67,6 +68,9 @@ export function nativeImports(modules, entry, settings, buildDirectory, toolchai
   const cargo = cargoCatalog(entry, settings.cargoManifest, buildDirectory, toolchain);
   for (const source of modules) {
     for (const edge of source.edges) {
+      if (startsWith(edge.specifier, "lib:")) {
+        addSharedImport(plan, settings, source, edge);
+      }
       if (startsWith(edge.specifier, "rust:")) {
         if (edge.kind !== "import" || edge.imported === "*" || edge.imported === "default") {
           edgeError(source, edge.offset, "Rust crate imports require an explicit named import list");

@@ -1,6 +1,6 @@
 export const iconBootstrapSource = `
 #[cfg(windows)]
-pub fn update(executable: &std::path::Path, icon: &super::resource::Icon<'_>) -> std::io::Result<()> {
+pub fn update(executable: &std::path::Path, resources: &[super::resource::Entry<'_>]) -> std::io::Result<()> {
     use std::ffi::c_void;
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "kernel32")]
@@ -12,18 +12,12 @@ pub fn update(executable: &std::path::Path, icon: &super::resource::Icon<'_>) ->
     let filename: Vec<_> = executable.as_os_str().encode_wide().chain([0]).collect();
     let file = unsafe { BeginUpdateResourceW(filename.as_ptr(), 0) };
     if file.is_null() { return Err(std::io::Error::last_os_error()); }
-    let set_icon = |kind: u16, id, data: &[u8]| {
-        // The pinned CEF bootstrap uses numeric resource IDs and en-US resources.
-        let ok = unsafe { UpdateResourceW(file, kind.into(), id, 1033, data.as_ptr(), data.len() as u32) };
+    let changed = resources.iter().try_for_each(|resource| {
+        let ok = unsafe { UpdateResourceW(file, resource.kind.into(), resource.id.into(), resource.language,
+            resource.data.as_ptr(), resource.data.len() as u32) };
         if ok == 0 { return Err(std::io::Error::last_os_error()); }
         Ok(())
-    };
-    let changed = (|| {
-        for (index, frame) in icon.frames.iter().enumerate() {
-            set_icon(super::resource::RT_ICON, index + 1, frame)?;
-        }
-        set_icon(super::resource::RT_GROUP_ICON, 32512, &icon.group)
-    })();
+    });
     let saved = unsafe { EndUpdateResourceW(file, i32::from(changed.is_err())) };
     changed?;
     if saved == 0 { return Err(std::io::Error::last_os_error()); }
@@ -31,7 +25,7 @@ pub fn update(executable: &std::path::Path, icon: &super::resource::Icon<'_>) ->
 }
 
 #[cfg(not(windows))]
-pub fn update(_executable: &std::path::Path, _icon: &super::resource::Icon<'_>) -> std::io::Result<()> {
-    Err(std::io::Error::other("Setting a Windows CEF launcher icon requires a Windows build host"))
+pub fn update(_executable: &std::path::Path, _resources: &[super::resource::Entry<'_>]) -> std::io::Result<()> {
+    Err(std::io::Error::other("Updating Windows CEF launcher resources requires a Windows build host"))
 }
 `;

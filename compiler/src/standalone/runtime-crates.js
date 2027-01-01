@@ -18,6 +18,7 @@ import { runtimeHttpClient } from "./runtime-http-client.js";
 import { runtimeHttpServer } from "./runtime-http-server.js";
 import { runtimeHttpSignedCookies } from "./runtime-http-signed-cookies.js";
 import { emitDesktopRuntime } from "./desktop-runtime.js";
+import { emitRino } from "./runtime-rino.js";
 
 function requireCrate(native, name, member, syntax) {
   for (const loaded of native.runtimeCrates) {
@@ -81,15 +82,22 @@ export function emitRuntimeCrates(native, modules) {
   const x509Alias = runtimeAlias(native, "x509-parser");
   if (x509Alias !== "") { push(source, runtimeX509(x509Alias, runtimeAlias(native, "chrono"), runtimeAlias(native, "ring"))); }
   const httpAlias = runtimeAlias(native, "tiny_http");
-  if (httpAlias !== "") {
+  const pemAlias = runtimeAlias(native, "rustls-pemfile");
+  const httpServer = httpAlias !== "" && pemAlias !== "";
+  const markdown = runtimeAlias(native, "pulldown-cmark");
+  if (httpServer) {
     const io = importsModule(modules, "jayess:stream") || importsModule(modules, "jayess:subprocess") || importsModule(modules, "jayess:hash");
-    push(source, runtimeHttpServer(httpAlias, runtimeAlias(native, "rustls-pemfile"), capabilityAlias, io,
-      importsModule(modules, "jayess:express"), runtimeAlias(native, "uuid") !== "", runtimeAlias(native, "multer") !== ""));
+    push(source, runtimeHttpServer(httpAlias, pemAlias, capabilityAlias, io,
+      importsModule(modules, "jayess:express"), runtimeAlias(native, "uuid") !== "", runtimeAlias(native, "multer") !== "", markdown !== ""));
   }
   const ringAlias = runtimeAlias(native, "ring");
   if (ringAlias !== "" && importsModule(modules, "jayess:http")) {
-    push(source, runtimeHttpSignedCookies(ringAlias, httpAlias !== ""));
+    push(source, runtimeHttpSignedCookies(ringAlias, httpServer));
   }
   push(source, emitDesktopRuntime(native, importsModule(modules, "jayess:timers")));
+  if (markdown !== "") {
+    push(source, emitRino(markdown, regexAlias, httpAlias, runtimeAlias(native, "rolldown"), runtimeAlias(native, "tokio"),
+      runtimeAlias(native, "lightningcss"), runtimeAlias(native, "serde_json"), runtimeAlias(native, "json5")));
+  }
   return join(source, "");
 }

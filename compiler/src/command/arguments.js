@@ -1,6 +1,6 @@
 import { indexOf, slice, startsWith } from "jayess:string";
 import { args } from "jayess:system";
-import { join, mutable, push } from "jayess:array";
+import { join, length, mutable, push } from "jayess:array";
 import { parse, stringify } from "jayess:json";
 
 function pathKey(name) {
@@ -15,18 +15,21 @@ function isPathOption(name) {
   return name === "-o" || name === "--out-dir" || pathKey(name) !== "";
 }
 
-export function parseArguments() {
+export function parseArguments(development = false, project = false) {
   var entry = "";
-  var output = "build";
+  var output = development ? "temp" : "";
   const settings = mutable([""]);
   var emitRust = false;
   var positionalOnly = false;
-  var executable = true;
+  var skip = development || project ? 2 : 1;
+  const include = mutable([""]);
+  const exclude = mutable([""]);
   var pathOption = "";
   var action = "build";
+  var entries = "";
   for (const arg of args()) {
-    if (executable) {
-      executable = false;
+    if (skip > 0) {
+      skip = skip - 1;
       continue;
     }
     if (pathOption !== "") {
@@ -34,7 +37,10 @@ export function parseArguments() {
         throw `${pathOption} requires a nonempty path`;
       }
       const key = pathKey(pathOption);
-      if (key !== "") {
+      if (pathOption === "--entries") { entries = arg; }
+      else if (pathOption === "--include") { push(include, stringify(arg)); }
+      else if (pathOption === "--exclude") { push(exclude, stringify(arg)); }
+      else if (key !== "") {
         push(settings, `${stringify(key)}:${stringify(arg)}`);
       } else {
         output = arg;
@@ -57,6 +63,15 @@ export function parseArguments() {
       }
       const separator = indexOf(arg, "=");
       const name = separator < 0 ? arg : slice(arg, 0, separator);
+      if (!development && name === "--entries") {
+        if (entries !== "") { throw "Provide --entries only once"; }
+        if (separator < 0) { pathOption = name; }
+        else {
+          entries = slice(arg, separator + 1);
+          if (entries === "") { throw "--entries requires a JSON array"; }
+        }
+        continue;
+      }
       if (separator >= 0 && isPathOption(name)) {
         const value = slice(arg, separator + 1);
         if (value === "") { throw `${name} requires a nonempty path`; }
@@ -77,7 +92,7 @@ export function parseArguments() {
         push(settings, arg === "--versioned-artifacts" ? '"versionedArtifacts":true' : '"versionedArtifacts":false');
         continue;
       }
-      if (isPathOption(arg)) {
+      if (isPathOption(arg) || (development && (arg === "--include" || arg === "--exclude"))) {
         pathOption = arg;
         continue;
       }
@@ -93,9 +108,13 @@ export function parseArguments() {
   if (pathOption !== "") {
     throw `${pathOption} requires a nonempty path`;
   }
-  if (action === "build" && entry === "") {
-    throw "Provide one Jayess entry file";
+  if (action === "build") {
+    if ((project || entries !== "") && entry !== "") { throw "Use an entry file or a build plan"; }
+    if (!project && entries === "" && entry === "") { throw "Provide a Jayess entry file, use build, or supply --entries"; }
   }
+  if (development && emitRust) { throw "Development mode builds an executable and cannot use --emit-rust"; }
   const options = parse(`{${slice(join(settings, ","), 1)}}`);
-  return { entry, output, options, emitRust, action };
+  const watchInclude = length(include) === 1 ? "" : `[${slice(join(include, ","), 1)}]`;
+  const watchExclude = length(exclude) === 1 ? "" : `[${slice(join(exclude, ","), 1)}]`;
+  return { entry, output, options, emitRust, action, watchInclude, watchExclude, entries };
 }

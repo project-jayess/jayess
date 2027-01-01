@@ -1,6 +1,12 @@
 # Manual Jayess feature probes
 
-Keep one directory per feature. Store Jayess source in `custom-test/<feature>/src/`. Probe runners print the executable path after a successful run. Probes with persistent output keep generated Rust in `custom-test/<feature>/rust/` and their executables in `custom-test/<feature>/dist/`. Use `test/` for automated regressions.
+Keep one directory per feature. Store Jayess source in `custom-test/<feature>/src/`.
+Native builds keep generated Rust and Cargo targets under `build/` and stage
+the runnable artifact under `dist/` by default. With an explicit `-o`, a
+native build puts the artifact there and keeps the workspace in a sibling
+`build/` directory. Use `temp/` for scratch output and `test/` for automated
+regressions. The historical runners listed below use their original `rust/`
+workspace convention.
 
 Build and run a probe through the native CLI in PowerShell.
 
@@ -11,6 +17,9 @@ $program = jayess custom-test/native-compiler/main.js -o temp/manual-native
 
 This probe prints `42` and exits with status `42`.
 [Testing built executables](../docs/testing-built-executables.md)
+
+The [native library probe](native-library/README.md) builds a small C ABI
+library and calls its exports through `lib:math`.
 
 On Windows, the shared-library probe produces `dist/host.exe` and
 `dist/jayess_program-1.2.3.dll`. Pass the DLL path when running the host directly.

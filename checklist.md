@@ -4,10 +4,30 @@
 
 ### Native Jayess compiler
 
+- [x] Verify `lib:` imports, scalar C ABI calls, and library staging in the Windows and Linux x64 CLI and GUI distributions. [Native library imports](docs/native-libraries.md)
+
+- [x] Verify that Rino bundles installed frontend packages for browser module scripts and reloads the preview after dependency edits. [Rino frontend packages](docs/rino.md#import-installed-frontend-packages)
+- [x] Verify the grouped CEF and Rino build with root-installed Vue, file and inline JavaScript and TypeScript imports, and collected CSS. [CEF and Vue fixture](docs/testing-built-executables.md#cef-and-vue-with-rino)
+- [x] Verify Windows executable names and versions for CEF and WebGUI apps, including the packaged compiler. [Windows app metadata](docs/project-settings.md#windows-app-name-in-task-manager)
+- [x] Verify GUI development startup and rebuilds on Windows and Linux x64. Verify Stop on Windows, cleanup on window close on Linux, and retained Rust revisions. [GUI development mode](docs/compiler-gui.md#run-in-development-mode)
+- [x] Render the compiler GUI from `compiler/gui/www/` with native Rino and verify the packaged Windows and Linux x64 CEF build and project-creation flows. [GUI frontend](docs/compiler-gui.md#edit-the-frontend)
+- [x] Bundle offline documentation in the GUI and verify that the Windows package opens it in a separate window and navigates between guides. [Offline documentation](docs/compiler-gui.md#read-the-documentation-offline)
+- [x] Verify that native development mode builds and restarts the app, keeps the last working app on build errors, and preserves generated Rust revisions. [Development mode](docs/dev-mode.md)
+- [x] Verify native Rino site generation, snapshot recovery, and preview reload after component edits. [Rino](docs/rino.md)
+- [x] Verify Rino browser TypeScript, root-installed Vue, localized pages, CSS imports, and sitemaps. [Rino layout](docs/testing-built-executables.md#rino-site-layout)
+- [x] Verify ordered steps, concurrent groups, step failure handling, and manifest-relative default output in build plans. [Build plans](docs/project-settings.md#build-plan)
+- [x] Verify output directory precedence for single-entry and grouped builds with the Windows CLI and GUI. [Output directory](docs/project-settings.md#output-directory)
+- [x] Separate generated Rust and build helpers from staged native artifacts. Verify executable, shared-library, grouped, CEF, and development builds on Windows. [Output directory](docs/project-settings.md#output-directory)
+- [x] Verify the Windows CLI and packaged GUI use separate workspace and artifact directories with Cargo and rustc off PATH. [Integrated toolchain checks](docs/integrated-toolchain.md#verified-releases)
+- [x] Verify ordered and concurrent `jayess` arrays with independent entry settings in the Windows CLI and GUI, including existing `jayess.build` manifests. [Build plans](docs/project-settings.md#build-plan)
+- [x] Verify ordered Rino frontend generation and embedding in both desktop starters, and live rendering in the web server starter. [Starter projects](docs/boilerplates.md#build-a-rino-starter)
+- [x] Launch the Rino server from its build directory and verify Express routes, browser TypeScript, and live reload on the same listener. [Rino web server fixture](docs/testing-built-executables.md#rino-web-server)
+- [x] Verify that the Windows and Linux x64 GUI bundles run the shared CLI commands with arguments and open the compiler window without arguments. [GUI terminal commands](docs/compiler-gui.md#use-the-gui-executable-from-a-terminal)
 - [x] Embed the compiler boilerplates and generate projects through the CLI command and the GUI Create project form. Verify custom names, nested destinations, and existing-directory protection. [Starter projects](docs/boilerplates.md)
 - [x] Add the `general` executable starter. Build and run it with the Windows and Linux x64 CLIs and verify project creation in the Linux GUI. [Starter projects](docs/boilerplates.md)
 - [x] Embed the root package version at compiler build time so `jayess --version` matches the staged release filename. [Release workflow](docs/native-release.md#build-and-verify)
 - [x] Verify the 0.5.0 Windows and Linux x64 CLI executables and extracted GUI ZIPs. Exercise native builds, shared-library ABI calls, and project creation. [Testing built executables](docs/testing-built-executables.md)
+- [x] Stage the 0.6.0 Windows x64 CLI and GUI releases. Verify the command-line and Windows file versions and run native builds with the embedded toolchain.
 
 - [x] Record bootstrap prerequisites and build the Windows x64 release with Rust CI binaries from the exact submodule revision. Leave the vendored checkout clean.
 - [x] Build stage 1 rustc, the standard library, and Cargo from the pinned upstream sources in a separate checkout. Repeat the native corpus with the locally built toolchain.
@@ -122,6 +142,7 @@ and packed compiler probes when macOS hardware is available.
 - [x] Lower standalone switches with lazy computed labels and scoped arms. Share loop and switch transfers across protected blocks. [Switch probe](custom-test/standalone-switch/run.js)
 - [x] Build versioned standalone shared libraries with scalar C exports, generated headers, and recoverable statuses. Verify ownership from a native host and compile the header as C11. [Shared library probe](docs/standalone-shared-library.md)
 - [x] Discover Rust signatures from local Cargo libraries and cached registry sources, including local re-exports and exact or locked versions. Compare transpile-only and native builds. [Standalone Cargo dependencies](docs/standalone-cargo.md#discover-rust-signatures)
+- [x] Use discovered signatures for the compiler's local crates and verify equivalent generated Rust for the CLI, GUI, and Windows launcher. [Rust crate settings](docs/project-settings.md#rust-crate-imports)
 - [x] Bind standalone function and arrow parameter patterns with defaults, rest, and escaping captures. [Parameter probe](docs/standalone-parameters.md)
 - [x] Lower owned Rust vectors and fixed arrays through checked recursive conversions. Verify nullable elements and borrowed string results. [Rust collections probe](docs/standalone-rust-collections.md)
 - [x] Add standalone JSON serialization and array indexing. Share string quoting with the Node.js emitter and use JSON for direct file API settings. [Standalone JSON probe](docs/json-pretty.md)

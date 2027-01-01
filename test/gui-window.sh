@@ -19,7 +19,7 @@ JAYESS_CEF_SOFTWARE=1 JAYESS_TOOLCHAIN_CACHE="$work/toolchain" CARGO_HOME="$work
   log=$2
   fixture=$3
   output=$4
-  program="$output/target/debug/jayess_program-$5"
+  program="$output/jayess_program-$5"
   cd "$(dirname "$app")"
   "$app" >"$log" 2>&1 &
   pid=$!
@@ -37,7 +37,7 @@ JAYESS_CEF_SOFTWARE=1 JAYESS_TOOLCHAIN_CACHE="$work/toolchain" CARGO_HOME="$work
     kill -0 "$pid"
     sleep 1
   done
-  [[ -x "$program" && ! -e "$output/target/debug/jayess_program" ]]
+  [[ -x "$program" && ! -e "$output/jayess_program" ]]
   status=0
   answer=$("$program") || status=$?
   [[ $status -eq 42 && $answer == 42 ]]

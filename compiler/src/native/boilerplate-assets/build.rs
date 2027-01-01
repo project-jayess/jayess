@@ -21,9 +21,12 @@ fn embed_files(root: &Path, dir: &Path, output: &mut String) -> io::Result<()> {
             .unwrap()
             .replace('\\', "/");
         if kind.is_dir() {
+            if matches!(relative.as_str(), "www" | "rino/www") && root.join("rino/rino-config.js").is_file() {
+                continue;
+            }
             if !matches!(
                 path.file_name().and_then(|name| name.to_str()),
-                Some(".git" | "node_modules" | "build" | "dist" | "target" | "temp")
+                Some(".git" | "node_modules" | "build" | "build-rust" | "dist" | "out" | "target" | "temp")
             ) {
                 embed_files(root, &path, output)?;
             }

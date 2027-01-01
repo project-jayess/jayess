@@ -182,6 +182,12 @@ rustc-ice-*.txt
 #.idea/
 
 # Generated manual probe output
+/build/
+/build-rust/
+/compiler/boilerplates/*/build/
+/compiler/boilerplates/*/build-rust/
+/custom-test/*/build/
+/custom-test/*/build-rust/
 /custom-test/*/rust/
 /temp/
 

@@ -8,8 +8,8 @@ function packageSettings(manifest, filename) {
   const value = get(manifest, "jayess");
   if (value === null) { return parse("{}"); }
   const type = kind(value);
-  if (type === "string" || type === "null") { return parse("{}"); }
-  if (type !== "object") { throw join([filename, ": jayess requires a settings object"], ""); }
+  if (type === "string" || type === "null" || type === "array") { return parse("{}"); }
+  if (type !== "object") { throw join([filename, ": jayess requires a settings object or build array"], ""); }
   return value ?? parse("{}");
 }
 

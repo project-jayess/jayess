@@ -17,16 +17,20 @@ try {
     $icon = Join-Path $repo 'assets/jayess_logo_32x32.png'
     foreach ($job in 'emit-rust','build') {
         $env:JAYESS_GUI_PROBE_JOB = $job
-        $output = Join-Path $work $job
+        $output = Join-Path $work $(if ($job -eq 'build') { 'dist' } else { $job })
         $env:JAYESS_GUI_PROBE_REQUEST = @{
             entry = $entry; output = $output; packageJson = $manifest; icon = $icon
             outputName = 'gui-probe'; versionedOutputDir = $true; versionedArtifacts = $false
         } | ConvertTo-Json -Compress
         $artifact = & $probe
         if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $artifact -PathType Leaf)) { throw "GUI request failed: $job" }
-        if (!(Test-Path -LiteralPath (Join-Path $output '2.3.4/src/jayess_app_icon.png'))) {
-            throw 'GUI request did not apply the version directory and icon.'
+        $project = if ($job -eq 'emit-rust') { Split-Path -Parent $artifact } else {
+            (Get-ChildItem -LiteralPath (Join-Path $work 'build') -Directory | Where-Object {
+                Test-Path -LiteralPath (Join-Path $_.FullName 'src/jayess_app_icon.png')
+            } | Select-Object -First 1).FullName
         }
+        if (!$project -or !(Test-Path -LiteralPath (Join-Path $project 'src/jayess_app_icon.png')) -or
+            (Split-Path (Split-Path -Parent $artifact) -Leaf) -cne '2.3.4') { throw 'GUI request did not apply the version directory and icon.' }
         if ($job -eq 'build') {
             if ([IO.Path]::GetFileNameWithoutExtension($artifact) -ne 'gui-probe') { throw 'Unexpected GUI artifact name.' }
             $answer = & $artifact

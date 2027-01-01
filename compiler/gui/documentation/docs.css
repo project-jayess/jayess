@@ -1,0 +1,18 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.6 system-ui, sans-serif;
+  color: #e5ebf4;
+  background: #101722;
+}
+body { max-width: 80ch; margin: auto; padding: 24px; overflow-wrap: anywhere; }
+nav { border-bottom: 1px solid #314057; padding-bottom: 12px; }
+a { color: #8fd9ff; }
+pre, code { background: #172233; border-radius: 4px; }
+pre { padding: 14px; overflow: auto; }
+:not(pre) > code { padding: 2px 4px; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #314057; padding: 6px 10px; text-align: left; }
+blockquote { border-left: 3px solid #50617b; padding-left: 16px; margin-left: 0; }
+img { max-width: 100%; }
+.reference { columns: 2 28ch; }
+.reference li { break-inside: avoid; }

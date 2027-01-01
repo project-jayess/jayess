@@ -20,8 +20,11 @@ foreach ($stem in 'jayess_program', 'example') {
         throw "Unexpected unversioned executable: $stem"
     }
 }
-$project = Join-Path $output '1.2.3'
-if (!(Test-Path -LiteralPath (Join-Path $project 'src/jayess_app_icon.png'))) { throw 'Selected icon or version directory is missing.' }
+$workspace = Get-ChildItem -LiteralPath (Join-Path $work 'build-rust') -Directory | Select-Object -First 1
+if ((Split-Path $artifactDirectory -Leaf) -cne '1.2.3' -or (Test-Path (Join-Path $artifactDirectory 'Cargo.toml')) -or
+    !(Test-Path -LiteralPath (Join-Path $workspace.FullName 'src/jayess_app_icon.png'))) {
+    throw 'The versioned artifact or generated workspace icon is missing.'
+}
 $answer = & $app
 if ($LASTEXITCODE -ne 42 -or $answer -ne '42') { throw 'Versioned program returned the wrong result.' }
 

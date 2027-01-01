@@ -24,8 +24,9 @@ import { runtimeExpressContext } from "./runtime-express-context.js";
 import { runtimeExpressMiddleware, runtimeExpressSessions } from "./runtime-express-middleware.js";
 import { expressMultipart } from "../rust/express-multipart.js";
 import { runtimeExpressUploadView, runtimeExpressUpload } from "./runtime-express-upload.js";
+import { runtimeExpressRino } from "./runtime-express-rino.js";
 
-export function runtimeHttpServer(serverAlias, pemAlias, capAlias, hostIo, express, sessions, uploads) {
+export function runtimeHttpServer(serverAlias, pemAlias, capAlias, hostIo, express, sessions, uploads, rino) {
   return join(["\nmod http_server_runtime {\nuse super::*;\nuse ", serverAlias, " as jayess_tiny_http;\nuse ", pemAlias,
     " as jayess_rustls_pemfile;\n", httpBodyRuntime, httpStreamWriter, httpPullReader, httpStreamControl, runtimeHttpTransport, runtimeHttpReply,
     runtimeHttpStreaming, runtimeHttpStreamSource(hostIo), capAlias === "" ? "" : runtimeHttpStatic(capAlias),
@@ -34,7 +35,8 @@ export function runtimeHttpServer(serverAlias, pemAlias, capAlias, hostIo, expre
       localJoinRuntime, expressWire, expressShared, runtimeExpressApp, runtimeExpressLayers, runtimeExpressListen,
       runtimeExpressDispatch, runtimeExpressReply, runtimeExpressContext, runtimeExpressMiddleware,
       runtimeExpressUploadView, uploads ? join([expressMultipart, runtimeExpressUpload], "") : "",
-      sessions ? runtimeExpressSessions : "", capAlias === "" ? "" : runtimeExpressStatic], "") : "", `
+      sessions ? runtimeExpressSessions : "", capAlias === "" ? "" : runtimeExpressStatic,
+      rino ? runtimeExpressRino : ""], "") : "", `
 struct HttpServer {
     listener: RefCell<Option<jayess_tiny_http::Server>>,
     handler: RefCell<Option<Callable>>,

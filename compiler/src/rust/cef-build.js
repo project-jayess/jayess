@@ -9,16 +9,17 @@ name = "${cefBundleBinary}"
 path = "src/${cefBundleBinary}.rs"`;
 export const cefLauncherFile = "jayess_cef_launcher.exe";
 
-export function cefLinkerSetup(consoleEnabled, iconFile = "") {
+export function cefLinkerSetup(consoleEnabled, iconFile = "", versionResource = false) {
   const bootstrap = consoleEnabled ? "bootstrapc.exe" : "bootstrap.exe";
   const icon = iconFile === "" ? "" : `\n        jayess_icon_build::embed_bootstrap("src/${iconFile}", &launcher);`;
+  const version = versionResource ? `\n        jayess_windows_version::update_bootstrap(&launcher, &version);` : "";
   return `    match std::env::var("CARGO_CFG_TARGET_OS").as_deref() {
     Ok("windows") => {
         let cef = std::env::var_os("DEP_CEF_DLL_WRAPPER_CEF_DIR").expect("Cargo must provide the Windows CEF distribution");
         let bootstrap = std::path::PathBuf::from(cef).join("${bootstrap}");
         let launcher = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo must set OUT_DIR")).join("${cefLauncherFile}");
         println!("cargo:rerun-if-changed={}", bootstrap.display());
-        std::fs::copy(&bootstrap, &launcher).unwrap_or_else(|error| panic!("Cannot stage {}: {error}", bootstrap.display()));${icon}
+        std::fs::copy(&bootstrap, &launcher).unwrap_or_else(|error| panic!("Cannot stage {}: {error}", bootstrap.display()));${icon}${version}
     }
     Ok("linux") => println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN"),
     Ok("macos") => {

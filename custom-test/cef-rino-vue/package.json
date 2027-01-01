@@ -1,0 +1,14 @@
+{
+  "name": "cef-rino-vue",
+  "version": "0.1.0",
+  "description": "Rino inline asset and Vue import checks in CEF",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vue": "3.5.48"
+  },
+  "jayess": [
+    { "entry": "rino/rino.js", "run": true, "outputName": "render-rino" },
+    { "entry": "src/main.js", "console": true, "outputName": "cef-rino-vue" }
+  ]
+}

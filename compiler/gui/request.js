@@ -1,6 +1,7 @@
 import { asString, get, parse } from "jayess:json";
 import { compileFile, transpileFile } from "../src/standalone/project.js";
 import { boilerplateNames, createBoilerplate } from "../src/boilerplates/create.js";
+import { buildGroups } from "../src/command/build-groups.js";
 
 export function compilerRequest(job, payload) {
   if (job === "boilerplates") { return boilerplateNames(); }
@@ -20,7 +21,10 @@ export function buildFromRequest(job, payload) {
   const request = parse(payload);
   const entry = asString(get(request, "entry")) ?? "";
   const output = asString(get(request, "output")) ?? "";
-  if (entry === "" || output === "") { throw "Provide an entry file and an empty output directory"; }
+  if (entry === "") {
+    if ((asString(get(request, "packageJson")) ?? "") === "") { throw "Select an entry file or a project package.json"; }
+    return buildGroups(null, output, request, job === "emit-rust");
+  }
   if (job === "emit-rust") {
     const generated = transpileFile(entry, output, request);
     return generated.manifestPath;

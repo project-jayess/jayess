@@ -41,6 +41,11 @@ const dependencies = [
   dependency(expressTls.name, expressTls.alias, expressTls.location.version, false, mutable(expressTls.location.features)),
   dependency("multer", "jayess_multer", "=3.1.0", false),
   dependency("futures-core", "jayess_futures_core", "=0.3.34"),
+  dependency("pulldown-cmark", "jayess_rino_markdown", "=0.11.3", false, mutable(["html"])),
+  dependency("rolldown", "jayess_rino_rolldown", "=1.5.1"),
+  dependency("lightningcss", "jayess_rino_css", "=1.0.0-alpha.72", false, mutable(["bundler"])),
+  dependency("serde_json", "jayess_webview_json", "=1.0.158"),
+  dependency("json5", "jayess_rino_json5", "=1.3.9"),
 ];
 
 export function registerRuntimeCrate(native, name) {

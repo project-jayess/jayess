@@ -34,6 +34,94 @@ The native CLI and GUI use the same settings and share overrides for the
 package manifest, icon, artifact name, version controls, and toolchain.
 [CLI options](compiler-cli.md) · [GUI options](compiler-gui.md)
 
+## Build plan
+
+Set `jayess` to an array of steps and run `jayess build` from the project
+root. Each step has an `entry` and can set its own compiler options. This
+plan builds and runs a frontend generator before compiling the application.
+
+```json
+{
+  "jayess": [
+    { "entry": "rino/rino.js", "run": true, "outputName": "render-rino" },
+    { "entry": "src/main.js", "console": false, "outputName": "my-app" }
+  ]
+}
+```
+
+A flat array runs in order. Nest the arrays to run groups concurrently.
+For example, `[[{"entry":"a.js"},{"entry":"b.js"}],[{"entry":"c.js"}]]`
+runs `c.js` in a separate group while the first group builds `a.js` before
+`b.js`. Put dependent steps in the same group. A failing step stops its
+group and Jayess reports failure after the other groups finish. A bare
+path such as `"src/main.js"` is shorthand for a step with only `entry`.
+
+Use `--entries '<JSON array>'` to supply a plan on the command line. Paths
+are relative to the selected manifest, or to the working directory when
+using `--entries` without `--package-json`. The GUI uses the manifest's plan
+when you select `package.json` and leave the entry file blank.
+
+CLI and GUI compiler overrides apply to every step. A direct build of
+one entry uses its matching step's settings when `jayess` is an array.
+Use `jayess build` for a plan that lists the same entry more than once.
+Single-entry settings objects and existing `jayess.build` manifests are
+also supported. Options in a legacy step override its manifest's shared
+settings.
+
+Native builds keep the Cargo workspaces and generated assets in separate
+group and step directories under `build/`. A single app is staged directly
+in `dist/`. Plans that deliver several apps create named directories for
+them. A step's `outputDir` can name a relative subdirectory for the app.
+An explicit `-o` sets the outer artifact directory for the plan. Step
+toolchain paths resolve relative to `package.json`.
+A step with `"run": true` executes after compilation from the
+project root. Its `JAYESS_BUILD_DIR` environment variable points to the
+group's `generated/` directory. For CEF and WebGUI `loadDir`, paths relative
+to the project also look in this directory. A renderer that writes `www/`
+there can use `loadDir("../www")` from `src/main.js`. A runnable build
+helper that has a later step in its group stays in `build/`. `--emit-rust`
+supports plans consisting entirely of compile steps and writes their
+`group-N/step-N/` Cargo projects to the Rust output directory.
+[Build a Rino starter](boilerplates.md#build-a-rino-starter)
+
+## Output directory
+
+Set `"outputDir": "dist/app"` in a `jayess` settings object to direct native
+artifacts to `dist/app/` relative to `package.json`. The default is `dist/`
+beside the manifest, or `dist/` in the current directory for a build
+without a manifest. Each native invocation creates an isolated Cargo
+workspace in the `build/` sibling of the selected artifact directory.
+Selecting `build/` for artifacts uses `build-rust/` for the workspace.
+Rust-only builds default to `build/`. An explicit CLI `-o` or GUI
+**Output directory** selects the output for the action. Relative CLI
+overrides resolve from the working directory. Use a new or empty output
+directory to protect previous artifacts.
+
+## Rust crate imports
+
+The entries in the compiler repository's `compiler/package.json` connect
+the compiler to its own native helpers for development supervision,
+the Windows GUI launcher, version metadata, embedded starter files,
+desktop runtime sources, Rust signature discovery, and toolchain selection.
+Application starters can keep `rustCrates` empty. The compiler supplies
+the dependencies for built-in `jayess:` modules such as `jayess:rino`.
+
+When your code imports `rust:my_crate`, Jayess first needs a Cargo
+dependency or an explicit crate location. Add a `jayess.rustCrates`
+entry if Cargo does not already declare that import's alias. Its
+`path` or `version` locates the crate, and `packageName` supplies the
+actual Cargo package name when it differs from the alias. Supply
+`signatures` when you need to declare the callable types explicitly.
+Jayess discovers supported Rust function signatures when that map is absent.
+The compiler's own local crate declarations use discovery. Its GUI launcher
+specifies the two platform-conditional functions explicitly.
+[Cargo dependency settings](standalone-cargo.md)
+
+## Compiled native library imports
+
+Use `jayess.nativeLibraries` for the platform files and C ABI signatures
+used by `lib:` imports. [Native library imports](native-libraries.md)
+
 ## Windows console
 
 Set `jayess.console` to `false` to launch a Windows executable without an
@@ -57,6 +145,26 @@ The setting applies only to Windows executables.
 
 Pass `{ console: true }` to either file API to override the manifest for
 a build. Open the generated executable from Explorer to try the setting.
+
+## Windows app name in Task Manager
+
+The native compiler sets the Windows executable's file description and
+product name from `productName` in `package.json`. Jayess falls back to `name`,
+then to the configured output filename stem. CEF projects with no name use
+`jayess_program`. The manifest's `version` supplies the executable's version
+details independently of the artifact filename settings.
+
+```json
+{
+  "name": "viewer",
+  "productName": "My Desktop Viewer",
+  "version": "1.2.3"
+}
+```
+
+This applies to CEF launchers and to native executables including WebGUI and
+WebView apps. A WebView2 runtime process can still display Microsoft's name.
+The app's window title comes from its window options.
 
 ## Versioned artifact names
 

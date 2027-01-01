@@ -1,0 +1,24 @@
+{
+  "name": "jayess-cef-rino",
+  "version": "0.0.1",
+  "description": "A Chromium desktop app with a Rino frontend",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "jayess": [
+    { "entry": "rino/rino.js", "run": true, "outputName": "render-rino" },
+    {
+      "entry": "src/main.js",
+      "console": false,
+      "outputName": "",
+      "versionedArtifacts": true,
+      "versionedOutputDir": false,
+      "dirs": [],
+      "rustCrates": {},
+      "projectKind": "auto",
+      "catchExportErrors": false,
+      "exportParameters": {},
+      "exportReturns": {}
+    }
+  ]
+}
